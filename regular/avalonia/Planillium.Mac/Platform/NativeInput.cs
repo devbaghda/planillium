@@ -4,10 +4,9 @@ namespace Planillium.App.Services;
 
 /// <summary>
 /// Mac version of the Windows NativeInput: which window is in front, and seconds since the last
-/// keyboard/mouse input. Window titles need the macOS "Accessibility" permission; without it the
-/// app name is still read from the running process and the title is left out (never a crash).
-/// The raw title is composed as "&lt;window title&gt; – &lt;app name&gt;" because Windows titles
-/// already end with the app name and the shared rules (AppNames, learned rules) expect that shape.
+/// keyboard/mouse input, and whether the screen is locked. Window titles need the macOS
+/// "Accessibility" permission; without it nothing is recorded (never a crash).
+/// The raw title is shaped like a Windows one by <see cref="MacWindowTitle"/>.
 /// </summary>
 internal static class NativeInput
 {
@@ -21,17 +20,57 @@ internal static class NativeInput
     [DllImport("/usr/lib/libobjc.dylib", EntryPoint = "objc_msgSend")] private static extern IntPtr MsgSend(IntPtr target, IntPtr sel);
     [DllImport("/usr/lib/libobjc.dylib", EntryPoint = "objc_msgSend")] private static extern int MsgSendInt(IntPtr target, IntPtr sel);
 
-    /// <summary>Frontmost app's pid via NSWorkspace (never asks our own process through Accessibility,
+    private readonly record struct FrontApp(int Pid, string? Name, string? BundleId);
+
+    private static string? NsString(IntPtr ns) =>
+        ns == IntPtr.Zero ? null : Marshal.PtrToStringUTF8(MsgSend(ns, sel_registerName("UTF8String")));
+
+    /// <summary>Frontmost app via NSWorkspace (never asks our own process through Accessibility,
     /// which crashes inside Avalonia's native window).</summary>
-    private static int FrontmostPid()
+    private static FrontApp Frontmost()
     {
+        var pool = IntPtr.Zero;
         try
         {
+            pool = objc_autoreleasePoolPush();
             var ws = MsgSend(objc_getClass("NSWorkspace"), sel_registerName("sharedWorkspace"));
             var app = MsgSend(ws, sel_registerName("frontmostApplication"));
-            return app == IntPtr.Zero ? 0 : MsgSendInt(app, sel_registerName("processIdentifier"));
+            if (app == IntPtr.Zero) return default;
+            return new FrontApp(MsgSendInt(app, sel_registerName("processIdentifier")),
+                NsString(MsgSend(app, sel_registerName("localizedName"))),
+                NsString(MsgSend(app, sel_registerName("bundleIdentifier"))));
         }
-        catch { return 0; }
+        catch { return default; }
+        finally { if (pool != IntPtr.Zero) objc_autoreleasePoolPop(pool); }
+    }
+
+    /// <summary>True while the screen is locked or another user's session is on the screen.</summary>
+    internal static bool ScreenLocked()
+    {
+        var dict = IntPtr.Zero;
+        try
+        {
+            dict = CGSessionCopyCurrentDictionary();
+            if (dict == IntPtr.Zero) return false;
+            return Flag(dict, "CGSSessionScreenIsLocked") == true || Flag(dict, "kCGSSessionOnConsoleKey") == false;
+        }
+        catch { return false; }
+        finally { if (dict != IntPtr.Zero) CFRelease(dict); }
+    }
+
+    /// <summary>A yes/no entry of a CoreFoundation dictionary; null when absent.</summary>
+    private static bool? Flag(IntPtr dict, string name)
+    {
+        var key = CFStringCreateWithCString(IntPtr.Zero, name, Utf8);
+        try
+        {
+            var v = CFDictionaryGetValue(dict, key);   // borrowed reference: not released
+            if (v == IntPtr.Zero) return null;
+            if (CFGetTypeID(v) == CFBooleanGetTypeID()) return CFBooleanGetValue(v);
+            const long CFNumberInt32 = 3;
+            return CFNumberGetValue(v, CFNumberInt32, out var n) ? n != 0 : null;
+        }
+        finally { CFRelease(key); }
     }
     [DllImport(AppServices)] private static extern IntPtr AXUIElementCreateApplication(int pid);
     [DllImport(AppServices)] private static extern int AXUIElementCopyAttributeValue(IntPtr el, IntPtr attr, out IntPtr value);
@@ -43,6 +82,17 @@ internal static class NativeInput
     [DllImport(CoreFoundation)] private static extern long CFGetTypeID(IntPtr o);
     [DllImport(CoreFoundation)] private static extern long CFStringGetTypeID();
     [DllImport(CoreFoundation)] private static extern void CFRelease(IntPtr o);
+
+    [DllImport(AppServices)] private static extern IntPtr CGSessionCopyCurrentDictionary();
+    [DllImport(CoreFoundation)] private static extern IntPtr CFDictionaryGetValue(IntPtr dict, IntPtr key);
+    [DllImport(CoreFoundation)] private static extern long CFBooleanGetTypeID();
+    [DllImport(CoreFoundation)] [return: MarshalAs(UnmanagedType.I1)] private static extern bool CFBooleanGetValue(IntPtr b);
+    [DllImport(CoreFoundation)] [return: MarshalAs(UnmanagedType.I1)] private static extern bool CFNumberGetValue(IntPtr n, long type, out int value);
+    [DllImport("/usr/lib/libobjc.dylib")] private static extern IntPtr objc_autoreleasePoolPush();
+    [DllImport("/usr/lib/libobjc.dylib")] private static extern void objc_autoreleasePoolPop(IntPtr pool);
+
+    /// <summary>What the diary records while the screen is locked.</summary>
+    internal const string LockedTitle = "Screen locked";
 
     private const uint Utf8 = 0x08000100;
     private static bool _warned;
@@ -73,6 +123,7 @@ internal static class NativeInput
 
     internal static ForegroundWindowInfo Foreground()
     {
+        if (ScreenLocked()) return new ForegroundWindowInfo(LockedTitle, (uint)Environment.ProcessId);
         if (!HasPermission())
         {
             if (!_warned) { _warned = true; Log.Warn("NativeInput.Foreground", "Accessibility permission missing - window titles are not recorded"); }
@@ -81,24 +132,22 @@ internal static class NativeInput
         IntPtr sys = IntPtr.Zero, app = IntPtr.Zero, win = IntPtr.Zero;
         try
         {
-            var pid = FrontmostPid();
+            var front = Frontmost();
+            var pid = front.Pid;
             if (pid <= 0) return new ForegroundWindowInfo("", 0);
-            var appName = "";
-            try { using var p = System.Diagnostics.Process.GetProcessById(pid); appName = p.ProcessName; } catch { }
+            if (pid == Environment.ProcessId) return new ForegroundWindowInfo(AppInfo.DisplayName, (uint)pid);
+            var processName = "";
+            try { using var p = System.Diagnostics.Process.GetProcessById(pid); processName = p.ProcessName; } catch { }
             string? title = null;
-            if (pid != Environment.ProcessId)
-            {
-                app = AXUIElementCreateApplication(pid);
-                win = Attr(app, "AXFocusedWindow");
-            }
+            app = AXUIElementCreateApplication(pid);
+            win = Attr(app, "AXFocusedWindow");
             if (win != IntPtr.Zero)
             {
                 var t = Attr(win, "AXTitle");
                 title = Str(t);
                 if (t != IntPtr.Zero) CFRelease(t);
             }
-            var raw = string.IsNullOrWhiteSpace(title) ? appName
-                    : string.IsNullOrEmpty(appName) ? title! : $"{title} – {appName}";
+            var raw = MacWindowTitle.Compose(title, front.Name, front.BundleId, processName);
             return new ForegroundWindowInfo(raw, (uint)pid);
         }
         catch (Exception ex)

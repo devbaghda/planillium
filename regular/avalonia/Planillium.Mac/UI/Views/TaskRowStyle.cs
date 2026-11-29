@@ -9,12 +9,13 @@ namespace Planillium.App.Views;
 /// same intent, different code shapes (an if/else-if chain vs. a ternary
 /// chain) — which is exactly the kind of duplication that quietly drifts
 /// out of sync over time (2026-07-09 audit finding #6).
+/// On Mac an overdue title is regular text; only its "N day(s) late" caption is coloured
+/// (user, 2026-11-29).
 /// </summary>
 public static class TaskRowStyle
 {
     public static Brush TitleForeground(AssignedTask t) =>
         Ui.Brush(
             t.Completed ? "TextFillColorTertiaryBrush"
-            : t.Overdue ? "SystemFillColorCriticalBrush"
             : "TextFillColorPrimaryBrush");
 }

@@ -62,18 +62,22 @@ public sealed partial class MainWindow : Window
         StartDiaryPruneWatcher();
         StartDayChangeWatcher();
         InitTray();
+        StartLockWatcher();
 
         Opened += (_, _) => _ = InitTrackingAsync();
         Activated += (_, _) => CheckPendingNotifications();
         Closing += (_, e) =>
         {
             SaveWindowSize();
-            if (_reallyClose) return;
+            // Only the user closing the window hides it. Cmd+Q, Dock Quit, log-out and shut-down
+            // must go through, or this window blocks them.
+            if (_reallyClose || e.CloseReason is WindowCloseReason.ApplicationShutdown or WindowCloseReason.OSShutdown) return;
             e.Cancel = true;
             Hide();
         };
         Closed += (_, _) =>
         {
+            _lockTimer?.Stop();
             Tracker?.Stop();
             DisposeTray();
             _eodTimer?.Dispose(); _kickoffTimer?.Dispose(); _lateDayReminderTimer?.Dispose();

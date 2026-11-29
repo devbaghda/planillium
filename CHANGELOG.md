@@ -5,6 +5,14 @@ going forward; the original Python/Tkinter version is retired.
 
 ## Unreleased
 
+- **Mac: apps are recognised as on Windows.** Window titles now carry the app's proper name once, so titles with dashes no longer change which app they belong to and your learned rules match. Rows already recorded are unchanged.
+
+- **Mac: screen lock is noticed.** Within seconds of locking, the running session is closed and the time shows as "Screen locked" instead of the app that was in front.
+
+- **Mac: log-out and shut-down are no longer blocked**, and macOS shows the app as "Planillium". Closing the window still only hides it.
+
+- **Mac: calmer overdue tasks.** Titles are normal text colour; only "N days late" is coloured. In dark mode that colour is now a rose.
+
 - **Mac version (new, `regular/avalonia/Planillium.Mac/`).** Planillium now runs on macOS (Apple Silicon) as `Planillium.app`, built with Avalonia and sharing the Windows app's business logic (one copy of every rule). Menu-bar icon (closing the window hides it; Quit stops tracking), macOS notifications, secrets in the Keychain, optional start at login. Windows app unchanged. Build: `tools/build-app.sh`.
 
 - **Mac: Mint and Muted blue colour themes, each in light and dark.** New "Colour theme" choice in Settings > General (independent of Follow macOS / Light / Dark; saved in `data/mac_colour_theme.txt`). Checkboxes, radios, sliders and accent buttons follow the theme accent.

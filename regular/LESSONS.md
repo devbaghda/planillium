@@ -87,3 +87,8 @@
 - A "blank" click on page text (title, info line) is not a blank click: check the element under the point first (G14 caveat: such a click loses the Tab position).
 - Do not poll a background build's output file in a loop; wait for its completion notice.
 - Reproduce each ruled item on the current build before changing code; an item may already be built (G14 item 3 was done in G12).
+
+## Mac app (2026-11-29)
+- This Mac's Hammerspoon quits an app (matched by name) when its last window closes, unless keep-listed: if close-to-hide fails, read `~/.hammerspoon/init.lua` and the system log (`RECEIVED:(aevt,quit)` names the sender) before blaming code.
+- Removing a blanket guard (refusing every quit) exposes what it was masking: re-test close, menu Quit and a system quit request separately.
+- Take a Mac app's name from `NSRunningApplication` (localised name, bundle id), never the .NET process name (cut to 15 characters); some titles already carry the app name with a long dash (Firefox).

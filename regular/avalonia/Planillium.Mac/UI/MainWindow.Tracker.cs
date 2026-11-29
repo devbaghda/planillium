@@ -130,5 +130,24 @@ public sealed partial class MainWindow
         ActivityWindow.Text = app.Length > 60 ? app[..60] + "…" : app;
     }
 
+    private Avalonia.Threading.DispatcherTimer? _lockTimer;
+    private bool _screenLocked;
+
+    /// <summary>macOS counterpart of the Windows session-lock message: looks every few seconds and
+    /// tells the tracker the moment the screen becomes locked.</summary>
+    private void StartLockWatcher()
+    {
+        _lockTimer = new Avalonia.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(5) };
+        _lockTimer.Tick += (_, _) =>
+        {
+            var locked = NativeInput.ScreenLocked();
+            if (locked == _screenLocked) return;
+            _screenLocked = locked;
+            Log.Info(locked ? "Screen locked" : "Screen unlocked");
+            if (locked) Tracker?.NotifySessionLocked();
+        };
+        _lockTimer.Start();
+    }
+
     private static void Notify(string title, string message) => ToastNotifier.Show(title, message, tag: null);
 }

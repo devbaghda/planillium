@@ -5,6 +5,22 @@
 
 ## Still open (verbatim)
 
+0n. **(opened 2026-11-29, user) Mac does not work like Windows.** Faults 1-3 and both colour choices built 2026-11-29
+   (`context/todos.md`, same date), NOT installed. Also closes 0m (log-out blocked) once installed and one real
+   log-out succeeds. Mac code is `regular/avalonia/Planillium.Mac/`.
+   Owed by the user: (a) Hammerspoon keep list gets `["Planillium"]=true` BEFORE install -- its "quit on last window
+   closed" rule otherwise ends the app on the red button; (b) OK to replace `/Applications/Planillium.app`; (c) one
+   real screen lock (acceptance L1); (d) Accessibility permission (a re-signed build may need it again: not checked).
+   Still open, not requested:
+   4. `ToastNotifier` (osascript): clicking opens nothing.
+   5. `ApplyTheme` sets the palette only when called: "follow macOS" does not recolour live.
+   6. Without Accessibility permission `Foreground()` records nothing (its comment says app name still read).
+   7. Smaller: dialogs are separate windows; some field labels became placeholders; screen-reader announcements dropped.
+   - `Ui.Danger` white text on dark #FE8B7D = 2.3:1 (needs dark text).
+   - Seen in screenshots, not compared with the old build: dark-mode links in page content look dim.
+   - Shared code (Windows too): after a lock the tracker can write a 1-minute row ending before it starts
+     (`DiaryWriter.LogSession`, `Math.Max(1, ...)`).
+
 0i. **(opened 2026-11-05, user) Light theme redesign.** "The dark theme looks good, but the light one is too pale,
    the coloring is not good. Work on it." Keep dark as is; rework light colours (contrast, card/background
    separation, accents). Check with `ui-ux-pro-max` before building, and compare against dark in a screenshot.

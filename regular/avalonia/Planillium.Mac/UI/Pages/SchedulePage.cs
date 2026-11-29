@@ -380,15 +380,22 @@ public sealed partial class SchedulePage : Page
         // rely on color (2026-07-09 audit finding #17). Now the identical
         // shared method, not a second hand-typed copy (round-5 audit
         // finding #31).
-        if (t.Overdue)
-            meta.Add(t.OverdueCaption(planDay));
-        if (meta.Count > 0)
-            textPanel.Children.Add(new TextBlock
+        if (meta.Count > 0 || t.Overdue)
+        {
+            var caption = new TextBlock { FontSize = 12, TextWrapping = TextWrapping.Wrap };
+            var plain = string.Join(" · ", meta);
+            if (t.Overdue)
             {
-                Text = string.Join(" · ", meta),
-                FontSize = 12,
-                Foreground = Res("TextFillColorTertiaryBrush"),
-            });
+                // The shared caption is "<N day(s) late> — from day <D>"; only the first part is coloured.
+                var late = t.OverdueCaption(planDay).Split(" — ", 2);
+                Ui.StatusRuns(caption, "TextFillColorTertiaryBrush",
+                    (plain.Length > 0 ? plain + " · " : "", null),
+                    (late[0], "SystemFillColorCriticalBrush"),
+                    (" — " + late[1], null));
+            }
+            else Ui.StatusRuns(caption, "TextFillColorTertiaryBrush", (plain, null));
+            textPanel.Children.Add(caption);
+        }
         textPanel.Children.Add(TaskNoteView.Build(note, plan.Id, t.Task.Text, "SchedulePage.SetTaskNote",
             onError: () => SaveErrorBar.IsOpen = true));
         Grid.SetColumn(textPanel, 1);
