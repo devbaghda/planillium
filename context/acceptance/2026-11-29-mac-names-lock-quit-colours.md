@@ -38,3 +38,7 @@ Precheck: Mac Debug build 0 errors, 109 warnings (same as before the change). Sh
   rule quits any app whose last window closes, except its keep list; the new build now obeys, so closing the window
   ends it and tracking stops. Not a code defect. Needs "Planillium" on that keep list (user's decision). Checked with a
   build named after a listed app: close hides, quit request ends it.
+
+After install (2026-11-29, user approved): Planillium added to the keep list, Hammerspoon reloaded, new build in
+/Applications. Q4 **PASS** on the installed app: red button -> window hidden, process still running 8 s later; shown as
+"Planillium"; old app quit cleanly by menu-bar Quit. L1 and Accessibility permission: user will check later.

@@ -6,11 +6,10 @@
 ## Still open (verbatim)
 
 0n. **(opened 2026-11-29, user) Mac does not work like Windows.** Faults 1-3 and both colour choices built 2026-11-29
-   (`context/todos.md`, same date), NOT installed. Also closes 0m (log-out blocked) once installed and one real
-   log-out succeeds. Mac code is `regular/avalonia/Planillium.Mac/`.
-   Owed by the user: (a) Hammerspoon keep list gets `["Planillium"]=true` BEFORE install -- its "quit on last window
-   closed" rule otherwise ends the app on the red button; (b) OK to replace `/Applications/Planillium.app`; (c) one
-   real screen lock (acceptance L1); (d) Accessibility permission (a re-signed build may need it again: not checked).
+   (`context/todos.md`, same date), installed 2026-11-29 (3f20d41). Hammerspoon keep list now holds Planillium; close
+   button seen hiding the installed app. 0m closes after one real log-out. Mac code is `regular/avalonia/Planillium.Mac/`.
+   Owed by the user, "later": (c) one real screen lock (acceptance L1); (d) Accessibility permission (a re-signed build
+   may need it again: not checked). Rollback: `dist/Planillium-previous-1.2.0-6e989bf.zip`.
    Still open, not requested:
    4. `ToastNotifier` (osascript): clicking opens nothing.
    5. `ApplyTheme` sets the palette only when called: "follow macOS" does not recolour live.
