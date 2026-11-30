@@ -43,6 +43,19 @@
 
     <Application.Styles>
         <FluentTheme />
+        <!-- Fluent's date-picker button draws only a dot over today's number; show a plain calendar icon. -->
+        <Style Selector="CalendarDatePicker /template/ Button#PART_Button">
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Border Background="Transparent">
+                        <Path Width="16" Height="16" Stretch="Uniform" StrokeThickness="1.4"
+                              Stroke="{DynamicResource SystemControlForegroundBaseMediumHighBrush}"
+                              HorizontalAlignment="Center" VerticalAlignment="Center"
+                              Data="M1,3 H15 V15 H1 Z M1,6.5 H15 M4.5,1 V4.5 M11.5,1 V4.5" />
+                    </Border>
+                </ControlTemplate>
+            </Setter>
+        </Style>
         <!-- Header label in text boxes: plain secondary text like Windows, not Fluent's accent blue. -->
         <Style Selector="TextBox /template/ TextBlock#PART_FloatingWatermark">
             <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />

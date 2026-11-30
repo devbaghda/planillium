@@ -92,3 +92,7 @@
 - This Mac's Hammerspoon quits an app (matched by name) when its last window closes, unless keep-listed: if close-to-hide fails, read `~/.hammerspoon/init.lua` and the system log (`RECEIVED:(aevt,quit)` names the sender) before blaming code.
 - Removing a blanket guard (refusing every quit) exposes what it was masking: re-test close, menu Quit and a system quit request separately.
 - Take a Mac app's name from `NSRunningApplication` (localised name, bundle id), never the .NET process name (cut to 15 characters); some titles already carry the app name with a long dash (Firefox).
+
+- Avalonia leaves `ScrollViewer.Padding` out of the scroll range: put the gap on a wrapper inside it.
+- Avalonia `Window.Opacity` fades the content only: set the NSWindow alpha, and verify it from the system's window list.
+- Testing a port: scroll every page to its end on overflowing data, and try every visual setting and picker button (missed 2026-11-25).

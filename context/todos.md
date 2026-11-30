@@ -14,6 +14,8 @@
 
 ## Done
 
+### 2026-11-30 -- Mac: pages scroll to their end (Avalonia leaves `ScrollViewer.Padding` out of the scroll range; gap moved to a wrapper), date button shows a calendar icon, pie/legend/bars in Windows blue (`ChartBrush`, standard #005FB8/#60CDFF, assumed), opacity makes the window see-through (`Platform/WindowOpacity.cs`, NSWindow alpha). Windows code unchanged. Acceptance and verdict: `context/acceptance/2026-11-29-mac-scroll-picker-pie-opacity.md`. Seen, not fixed: `PaidWork_Equals...(Week)` fails only in the full test run.
+
 ### 2026-11-29 -- Mac (user: "fix 1-3, neutral titles, A"): window titles composed like Windows' app names (`Platform/WindowTitle.cs`); screen lock polled every 5 s ("Screen locked"); macOS quit/log-out no longer blocked, app named Planillium; overdue titles neutral, only "N days late" coloured; dark late/loss colour #F58CA6. Windows code unchanged. Already-recorded rows keep old names. Installed the same day (Planillium added to the Hammerspoon keep list); owed checks: CONTEXT item 0n.
 
 ### 2026-11-12 -- Activity keywords removed (Settings boxes, classifier fallback, teaching from Bulk Mark and plan tools); Cyrillic/Armenian root-change matching. Tests 345/345.

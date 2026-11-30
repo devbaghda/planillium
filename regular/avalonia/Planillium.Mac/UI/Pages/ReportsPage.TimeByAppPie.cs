@@ -107,7 +107,7 @@ public sealed partial class ReportsPage
                 {
                     Width = 10, Height = 10, CornerRadius = new CornerRadius(2),
                     VerticalAlignment = VerticalAlignment.Center,
-                    Background = Ui.Brush("AccentFillColorDefaultBrush"),
+                    Background = Ui.Brush("ChartBrush"),
                     Opacity = opacity,
                 };
                 var name = new TextBlock
@@ -126,7 +126,7 @@ public sealed partial class ReportsPage
                 bar.Children.Add(new Border
                 {
                     CornerRadius = new CornerRadius(3),
-                    Background = Ui.Brush("AccentFillColorDefaultBrush"),
+                    Background = Ui.Brush("ChartBrush"),
                     Opacity = opacity,
                 });
                 Grid.SetColumn(name, 1); Grid.SetColumn(bar, 2); Grid.SetColumn(hours, 3); Grid.SetColumn(pct, 4);
@@ -177,7 +177,7 @@ public sealed partial class ReportsPage
     /// whose start and end coincide draws nothing.</summary>
     private static Shape PieSlice(double startDeg, double endDeg, double opacity)
     {
-        var fill = Ui.Brush("AccentFillColorDefaultBrush");
+        var fill = Ui.Brush("ChartBrush");
         var edge = Ui.Brush("CardBackgroundFillColorDefaultBrush");
         const double r = PieSize / 2;
         const double ri = r * 0.5;   // hole radius: the ring is the outer half of the pie

@@ -48,7 +48,7 @@ public sealed partial class MainWindow : Window
         MinWidth = 900; MinHeight = 600;
         var st = StateService.Load();
         Width = Math.Max(900, st.WindowWidth); Height = Math.Max(600, st.WindowHeight);
-        Opacity = Math.Clamp(st.Opacity, 40, 100) / 100.0;
+        SetOpacityPercent(st.Opacity);
         ApplyTheme(st.Theme);
         Content = BuildShell();
 
@@ -65,6 +65,7 @@ public sealed partial class MainWindow : Window
         StartLockWatcher();
 
         Opened += (_, _) => _ = InitTrackingAsync();
+        Opened += (_, _) => SetOpacityPercent(StateService.Load().Opacity);
         Activated += (_, _) => CheckPendingNotifications();
         Closing += (_, e) =>
         {
@@ -194,7 +195,7 @@ public sealed partial class MainWindow : Window
         catch (Exception ex) { Log.Error("SaveWindowSize", ex); }
     }
 
-    public void SetOpacityPercent(int pct) => Opacity = Math.Clamp(pct, 40, 100) / 100.0;
+    public void SetOpacityPercent(int pct) => WindowOpacity.Set(this, Math.Clamp(pct, 40, 100) / 100.0);
 
     private void CheckPendingNotifications()
     {

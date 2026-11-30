@@ -21,7 +21,9 @@ internal static class Shell
     public static (ScrollViewer scroller, StackPanel column) Frame(Thickness padding, double spacing)
     {
         var column = new StackPanel { HorizontalAlignment = HorizontalAlignment.Left, Spacing = spacing };
-        var scroller = new ScrollViewer { Padding = padding, Content = column };
+        // The gap around the page is on a wrapper, not ScrollViewer.Padding: Avalonia leaves that padding
+        // out of the scroll range, so every page stopped short of its end (2026-11-29).
+        var scroller = new ScrollViewer { Content = new Border { Padding = padding, Child = column } };
         return (scroller, column);
     }
 }

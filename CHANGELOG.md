@@ -5,6 +5,11 @@ going forward; the original Python/Tkinter version is retired.
 
 ## Unreleased
 
+- **Mac: every page scrolls to its very end.** The last rows (for example today's diary on Reports) are no longer cut off.
+- **Mac: the date button shows a calendar icon** instead of a dot over a number.
+- **Mac: the Reports pie uses the stronger Windows blue.**
+- **Mac: window opacity now makes the window see-through** instead of only washing out its colours.
+
 - **Mac: apps are recognised as on Windows.** Window titles now carry the app's proper name once, so titles with dashes no longer change which app they belong to and your learned rules match. Rows already recorded are unchanged.
 
 - **Mac: screen lock is noticed.** Within seconds of locking, the running session is closed and the time shows as "Screen locked" instead of the app that was in front.

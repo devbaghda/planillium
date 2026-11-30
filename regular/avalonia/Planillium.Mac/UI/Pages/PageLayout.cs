@@ -31,7 +31,8 @@ internal static class PageLayout
     internal static void CenterContent(ScrollViewer scroller, FrameworkElement content,
         double maxWidth, Avalonia.Size newSize)
     {
-        var available = newSize.Width - scroller.Padding.Left - scroller.Padding.Right;
+        var gap = ((Avalonia.Controls.Decorator)scroller.Content!).Padding;
+        var available = newSize.Width - gap.Left - gap.Right;
         var width = Math.Min(maxWidth, Math.Max(0, available));
         content.Width = width;
         content.Margin = new Thickness(Math.Max(0, (available - width) / 2), 0, 0, 0);
