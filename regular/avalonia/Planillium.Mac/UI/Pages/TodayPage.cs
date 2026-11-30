@@ -7,10 +7,30 @@ namespace Planillium.App.Pages;
 public sealed partial class TodayPage : Page
 {
     private const double MaxContentWidth = 880;
+    private const string TickTickBand = "ticktick";
+
+    // Folded bands, by Plan.Id (and TickTickBand, folded at start). Render() rebuilds the bands on every
+    // action, so the fold state and each box's scroll position live on the page instance.
+    private readonly HashSet<string> _closed = new() { TickTickBand };
+    private readonly Dictionary<string, ScrollBox> _boxes = new();
+    private readonly Dictionary<string, double> _offsets = new();
+    private int _fixedTop;   // rows above the plan bands: title, overdue banner, save error
+    private int _inserted;   // rows the last Render() added between those and TickTick
 
     public TodayPage()
     {
         InitializeComponent();
+    }
+
+    private void AddSection(Control c) => ContentColumn.Children.Insert(_fixedTop + _inserted++, c);
+
+    private void ClearSections()
+    {
+        // A folded box reports no scroll position, so its saved one is kept.
+        foreach (var (id, box) in _boxes)
+            if (box.IsVisible) _offsets[id] = box.Scroller.Offset.Y;
+        _boxes.Clear();
+        while (_inserted > 0) { ContentColumn.Children.RemoveAt(_fixedTop); _inserted--; }
     }
 
     // See PageLayout's own doc comment — every page but Settings (which uses a different,
@@ -27,7 +47,7 @@ public sealed partial class TodayPage : Page
     {
         base.OnNavigatedTo(e);
         Render();
-        _ = Views.TickTickSection.LoadAsync(TickTickHost);
+        _ = Views.TickTickSection.LoadAsync(TickTickHost, state => TickTickMeta.Text = state);
         if (MainWindow.Instance is MainWindow win)
         {
             // Render() already succeeded (or was caught) above — a failure
@@ -91,7 +111,7 @@ public sealed partial class TodayPage : Page
         // See TaskNoteView.ResetActiveEdits' doc comment — every note widget below is about
         // to be rebuilt from scratch regardless of why this Render() was called.
         Views.TaskNoteView.ResetActiveEdits();
-        Sections.Children.Clear();
+        ClearSections();
         // Every render clears any stale error from a previous failed save —
         // otherwise the banner outlives the failure it reported, even once
         // later actions succeed fine (round-5 audit finding #7).
@@ -113,7 +133,8 @@ public sealed partial class TodayPage : Page
             if (plans.Count == 0)
             {
                 MainWindow.Instance?.SetTodayDot(false);
-                Sections.Children.Add(Views.EmptyPlansState.Build(this,
+                OverdueBar.IsOpen = false;
+                AddSection(Views.EmptyPlansState.Build(this,
                     "Generate one with Claude, paste your own, or load a plan file.", Render));
                 return;
             }
@@ -130,56 +151,59 @@ public sealed partial class TodayPage : Page
                 // (audit finding #5, same reasoning GetAheadEligibility was already
                 // extracted for).
                 var view = BuildPlanView(plan, tasks, planDay);
+                var list = new StackPanel { Margin = new Thickness(0, 0, 0, 4) };
+                totalOverdue += view.Overdue.Count;
+                var done = view.Today.Count(t => t.Completed);
 
-                Sections.Children.Add(SectionHeader(view.Header));
+                void AddOverdue()
+                {
+                    if (view.Overdue.Count == 0) return;
+                    list.Children.Add(GroupLabel($"OVERDUE · {view.Overdue.Count}", danger: true));
+                    AddRows(list, view.Overdue, t => TaskRow(t, plan, notes.GetValueOrDefault(t.Task.Text)));
+                }
 
                 if (view.NotStartedMessage is { } notStarted)
                 {
-                    Sections.Children.Add(Muted(notStarted));
-                    continue;
+                    list.Children.Add(Muted(notStarted));
                 }
-
                 // Day off shows its message first, then any overdue section below it —
                 // a normal day shows overdue first with no day-off message at all, so
                 // this stays two branches (matching the original order exactly) rather
                 // than one shared block reordering either case.
-                if (view.DayOff)
+                else if (view.DayOff)
                 {
-                    Sections.Children.Add(Muted("🌴 Day off — no tasks scheduled today."));
-                    totalOverdue += view.Overdue.Count;
-                    if (view.Overdue.Count > 0)
+                    list.Children.Add(Muted("🌴 Day off — no tasks scheduled today."));
+                    AddOverdue();
+                }
+                else
+                {
+                    AddOverdue();
+                    if (view.Today.Count > 0)
                     {
-                        Sections.Children.Add(GroupLabel($"OVERDUE · {view.Overdue.Count}", danger: true));
-                        Sections.Children.Add(TaskCard(view.Overdue, plan, notes));
+                        list.Children.Add(GroupLabel($"TODAY · {done} OF {view.Today.Count} DONE"));
+                        AddRows(list, view.Today, t => TaskRow(t, plan, notes.GetValueOrDefault(t.Task.Text)));
                     }
-                    continue;
+                    else if (view.NoTasksMessage is { } noTasks)
+                    {
+                        list.Children.Add(Muted(noTasks));
+                    }
+
+                    if (view.Eligible is { } eligible)
+                    {
+                        list.Children.Add(GroupLabel(eligible.TodayClear
+                            ? "GET A HEAD START ON TOMORROW?"
+                            : "ALSO ON DECK FOR TOMORROW"));
+                        AddRows(list, eligible.TomorrowTasks, t => GetAheadRow(t, plan));
+                    }
                 }
 
-                totalOverdue += view.Overdue.Count;
-                if (view.Overdue.Count > 0)
-                {
-                    Sections.Children.Add(GroupLabel($"OVERDUE · {view.Overdue.Count}", danger: true));
-                    Sections.Children.Add(TaskCard(view.Overdue, plan, notes));
-                }
-
-                var done = view.Today.Count(t => t.Completed);
-                if (view.Today.Count > 0)
-                {
-                    Sections.Children.Add(GroupLabel($"TODAY · {done} OF {view.Today.Count} DONE"));
-                    Sections.Children.Add(TaskCard(view.Today, plan, notes));
-                }
-                else if (view.NoTasksMessage is { } noTasks)
-                {
-                    Sections.Children.Add(Muted(noTasks));
-                }
-
-                if (view.Eligible is { } eligible)
-                {
-                    Sections.Children.Add(GroupLabel(eligible.TodayClear
-                        ? "GET A HEAD START ON TOMORROW?"
-                        : "ALSO ON DECK FOR TOMORROW"));
-                    Sections.Children.Add(GetAheadCard(eligible.TomorrowTasks, plan));
-                }
+                var box = new ScrollBox(list);
+                _boxes[plan.Id] = box;
+                var header = Band.Header(view.Header, BandMeta(view, done), box, plan.Name, plan.Id, _closed);
+                AddSection(header);
+                AddSection(box);
+                if (_offsets.TryGetValue(plan.Id, out var y) && y > 0)
+                    box.WhenLaidOut(() => box.Scroller.Offset = new Vector(0, y));
             }
 
             if (totalOverdue > 0)
@@ -202,7 +226,7 @@ public sealed partial class TodayPage : Page
             // finding R10-10) — it's genuinely useful, just belongs in the log next to the
             // exception it explains, not as a second sentence in the user-facing text.
             Log.Error("TodayPage.Render (if the app isn't next to the data folder, set MENTOR_ROOT)", ex);
-            Sections.Children.Add(Muted(Log.Friendly("Couldn't load your plan data", ex)));
+            AddSection(Muted(Log.Friendly("Couldn't load your plan data", ex)));
         }
     }
 
@@ -292,12 +316,20 @@ public sealed partial class TodayPage : Page
 
     // ── section building blocks ──────────────────────────────────────────
 
-    private static TextBlock SectionHeader(string text) => new()
+    /// <summary>The right-hand side of a plan's band header: what is late and how far today is.</summary>
+    private static TextBlock BandMeta(PlanTodayView view, int done)
     {
-        Text = text,
-        FontSize = 20, FontWeight = FontWeight.SemiBold,
-        Margin = new Thickness(0, 18, 0, 2),
-    };
+        var meta = new TextBlock();
+        var parts = new List<(string Text, string? BrushKey)>();
+        if (view.Overdue.Count > 0) parts.Add(($"{view.Overdue.Count} overdue", "SystemFillColorCriticalBrush"));
+        var state = view.NotStartedMessage != null ? "not started"
+            : view.DayOff ? "day off"
+            : view.Today.Count > 0 ? $"{done} of {view.Today.Count} done today"
+            : "no tasks today";
+        parts.Add(((parts.Count > 0 ? " · " : "") + state, null));
+        Ui.StatusRuns(meta, "TextFillColorTertiaryBrush", parts.ToArray());
+        return meta;
+    }
 
     private static TextBlock GroupLabel(string text, bool danger = false) => new()
     {
@@ -307,7 +339,7 @@ public sealed partial class TodayPage : Page
         CharacterSpacing = 60,
         Foreground = Ui.Brush(
             danger ? "SystemFillColorCriticalBrush" : "TextFillColorTertiaryBrush"),
-        Margin = new Thickness(2, 12, 0, 6),
+        Margin = new Thickness(14, 8, 14, 2),
     };
 
     private static TextBlock Muted(string text) => new()
@@ -315,41 +347,17 @@ public sealed partial class TodayPage : Page
         Text = text,
         TextWrapping = TextWrapping.Wrap,
         Foreground = Ui.Brush("TextFillColorTertiaryBrush"),
-        Margin = new Thickness(2, 8, 0, 8),
+        Margin = new Thickness(14, 8, 14, 4),
     };
 
-    private Border TaskCard(List<AssignedTask> tasks, Plan plan, Dictionary<string, string> notes) =>
-        Card(tasks, t => TaskRow(t, plan, notes.GetValueOrDefault(t.Task.Text)));
-
-    private Border GetAheadCard(List<AssignedTask> tomorrowTasks, Plan plan) =>
-        Card(tomorrowTasks, t => GetAheadRow(t, plan));
-
-    /// <summary>Shared card-building logic TaskCard and GetAheadCard used to each
-    /// reimplement by hand — any future visual tweak (border color, divider spacing)
-    /// now only has one place to update instead of two that could quietly drift apart
-    /// (round-5 audit finding #30).</summary>
-    private static Border Card<T>(List<T> items, Func<T, UIElement> rowBuilder)
+    /// <summary>Task rows of one group, with a line between neighbours.</summary>
+    private static void AddRows<T>(StackPanel list, List<T> items, Func<T, UIElement> rowBuilder)
     {
-        var list = new StackPanel();
         for (var i = 0; i < items.Count; i++)
         {
-            if (i > 0)
-                list.Children.Add(new Border
-                {
-                    Height = 1,
-                    Background = Ui.Brush("DividerStrokeColorDefaultBrush"),
-                });
+            if (i > 0) list.Children.Add(Band.Divider());
             list.Children.Add(rowBuilder(items[i]));
         }
-
-        return new Border
-        {
-            Background = Ui.Brush("CardBackgroundFillColorDefaultBrush"),
-            BorderBrush = Ui.Brush("CardStrokeColorDefaultBrush"),
-            BorderThickness = new Thickness(1),
-            CornerRadius = new CornerRadius(8),
-            Child = list,
-        };
     }
 
     /// <summary>Shared by GetAheadRow and TaskRow — both used to build this
@@ -365,119 +373,115 @@ public sealed partial class TodayPage : Page
             Foreground = Ui.Brush("TextFillColorTertiaryBrush"),
         } : null;
 
-    private static TextBlock? MentorNoteLine(string? mentorNote) =>
-        mentorNote is { Length: > 0 } n ? new TextBlock
-        {
-            Text = "💡 " + n,
-            TextWrapping = TextWrapping.Wrap,
-            FontSize = 12,
-            Foreground = Ui.Brush("TextFillColorTertiaryBrush"),
-        } : null;
-
-    private void AddDetailsLink(Grid grid, AssignedTask item, int column)
+    /// <summary>The right-edge column of a row: duration and links, in the order given.</summary>
+    private static StackPanel Actions(params Control?[] items)
     {
-        if (item.Task.Detail is not { Length: > 0 }) return;
-        var details = TaskDetailsLink.Build(XamlRoot, item.Task,
-            new Thickness(6, 0, 0, 0), VerticalAlignment.Center);
-        Grid.SetColumn(details, column);
-        grid.Children.Add(details);
+        var actions = new StackPanel
+        {
+            Orientation = Orientation.Horizontal, Spacing = 12, VerticalAlignment = VerticalAlignment.Top,
+        };
+        foreach (var c in items)
+        {
+            if (c == null) continue;
+            c.VerticalAlignment = VerticalAlignment.Center;
+            actions.Children.Add(c);
+        }
+        return actions;
     }
+
+    private HyperlinkButton? DetailsLink(AssignedTask item) =>
+        item.Task.Detail is { Length: > 0 }
+            ? TaskDetailsLink.Build(XamlRoot, item.Task, new Thickness(0), VerticalAlignment.Center)
+            : null;
 
     private Grid GetAheadRow(AssignedTask item, Plan plan)
     {
-        var grid = new Grid { Margin = new Thickness(16, 10, 16, 10), ColumnSpacing = 12 };
+        var grid = new Grid { Margin = new Thickness(14, 6, 14, 6), ColumnSpacing = 12 };
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
 
         var textCol = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
         textCol.Children.Add(new TextBlock { Text = item.Task.Text, TextWrapping = TextWrapping.Wrap });
-        if (MentorNoteLine(item.Task.MentorNote) is { } mentorLine) textCol.Children.Add(mentorLine);
-        Grid.SetColumn(textCol, 0);
+        if (item.Task.MentorNote is { Length: > 0 } mentor)
+            textCol.Children.Add(new TextBlock
+            {
+                Text = "💡 " + mentor, TextWrapping = TextWrapping.Wrap, FontSize = 12,
+                Foreground = Ui.Brush("TextFillColorTertiaryBrush"),
+            });
         grid.Children.Add(textCol);
 
-        if (DurationLabel(item.Task.DurationMin) is { } dur)
-        {
-            Grid.SetColumn(dur, 1);
-            grid.Children.Add(dur);
-        }
-
-        var start = new Button { Content = "Start now", VerticalAlignment = VerticalAlignment.Center };
+        var start = new Button { Content = "Start now", FontSize = 12, Padding = new Thickness(10, 3) };
         Ui.Name(start, $"Start now: {item.Task.Text}");
         start.Click += (_, _) => PlanScoreAction.Run(plan,
             (score, p) => score.MoveTaskToToday(p, item.Task.Text), "TodayPage.GetAhead",
             ok => { Render(); MainWindow.Instance?.RefreshScore(); if (!ok) SaveErrorBar.IsOpen = true; });
-        Grid.SetColumn(start, 2);
-        grid.Children.Add(start);
 
-        AddDetailsLink(grid, item, column: 3);
+        var actions = Actions(DurationLabel(item.Task.DurationMin), start, DetailsLink(item));
+        Grid.SetColumn(actions, 1);
+        grid.Children.Add(actions);
         return grid;
     }
 
     private Grid TaskRow(AssignedTask item, Plan plan, string? note)
     {
-        var grid = new Grid
-        {
-            Margin = new Thickness(16, 10, 16, 10),
-            ColumnSpacing = 12,
-        };
+        var grid = new Grid { Margin = new Thickness(14, 6, 14, 6), ColumnSpacing = 10 };
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
 
         var check = new CheckBox
         {
             IsChecked = item.Completed,
-            MinWidth = 0,
-            VerticalAlignment = VerticalAlignment.Center,
+            MinWidth = 0, MinHeight = 0,
+            Padding = new Thickness(0),
+            VerticalAlignment = VerticalAlignment.Top,
         };
         // Without a name a screen reader announces 75 bare "checkbox"es.
         Ui.Name(check, item.Task.Text);
         check.Checked += (_, _) => Toggle(item, plan, true);
         check.Unchecked += (_, _) => Toggle(item, plan, false);
-        Grid.SetColumn(check, 0);
         grid.Children.Add(check);
 
         var textCol = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
-        var name = new TextBlock
+        textCol.Children.Add(new TextBlock
         {
             Text = item.Task.Text,
             TextWrapping = TextWrapping.Wrap,
             FontWeight = item.Completed ? FontWeights.Normal : FontWeights.SemiBold,
             Foreground = Views.TaskRowStyle.TitleForeground(item),
-        };
-        textCol.Children.Add(name);
+        });
 
-        // Overdue status and the mentor note are independent facts — an
-        // overdue task still deserves its "why this matters" line, not one
-        // or the other.
+        // Overdue status and the mentor note are independent facts — an overdue task still deserves
+        // its "why this matters" line. They share one caption so a row stays two lines.
+        var caption = new List<(string Text, string? BrushKey)>();
         if (item.Overdue)
         {
             // "N day(s) late" carries the status colour; "— from day N" stays regular.
             var late = Math.Max(0, plan.PlanDay - item.AssignedDay);
-            var cap = new TextBlock { TextWrapping = TextWrapping.Wrap, FontSize = 12 };
-            Ui.StatusRuns(cap, "TextFillColorTertiaryBrush",
-                ($"{late} day{(late == 1 ? "" : "s")} late", "SystemFillColorCriticalBrush"),
-                ($" — from day {item.AssignedDay}", null));
-            textCol.Children.Add(cap);
+            caption.Add(($"{late} day{(late == 1 ? "" : "s")} late", "SystemFillColorCriticalBrush"));
+            caption.Add(($" — from day {item.AssignedDay}", null));
         }
-        if (MentorNoteLine(item.Task.MentorNote) is { } mentorLine) textCol.Children.Add(mentorLine);
-        textCol.Children.Add(Views.TaskNoteView.Build(note, plan.Id, item.Task.Text, "TodayPage.SetTaskNote",
-            onError: () => SaveErrorBar.IsOpen = true));
+        if (item.Task.MentorNote is { Length: > 0 } mentor)
+            caption.Add(((caption.Count > 0 ? " · " : "") + "💡 " + mentor, null));
+        if (caption.Count > 0)
+        {
+            var line = new TextBlock { TextWrapping = TextWrapping.Wrap, FontSize = 12 };
+            Ui.StatusRuns(line, "TextFillColorTertiaryBrush", caption.ToArray());
+            textCol.Children.Add(line);
+        }
+
+        var noteParts = Views.TaskNoteView.Build(note, plan.Id, item.Task.Text, "TodayPage.SetTaskNote",
+            onError: () => SaveErrorBar.IsOpen = true);
+        textCol.Children.Add(noteParts.Body);
         Grid.SetColumn(textCol, 1);
         grid.Children.Add(textCol);
 
-        if (!item.Completed && DurationLabel(item.Task.DurationMin) is { } dur)
-        {
-            Grid.SetColumn(dur, 2);
-            grid.Children.Add(dur);
-        }
-
         // The "explanation of tasks" — detail is the concrete how-to, which
         // (unlike the mentor note) never had anywhere to display at all.
-        AddDetailsLink(grid, item, column: 3);
+        var actions = Actions(item.Completed ? null : DurationLabel(item.Task.DurationMin),
+            noteParts.Link, DetailsLink(item));
+        Grid.SetColumn(actions, 2);
+        grid.Children.Add(actions);
         return grid;
     }
 

@@ -96,3 +96,12 @@
 - Avalonia leaves `ScrollViewer.Padding` out of the scroll range: put the gap on a wrapper inside it.
 - Avalonia `Window.Opacity` fades the content only: set the NSWindow alpha, and verify it from the system's window list.
 - Testing a port: scroll every page to its end on overflowing data, and try every visual setting and picker button (missed 2026-11-25).
+- A compat stand-in must not fake a property: WinUI `Header` mapped to a placeholder vanished once the control had a value. Leave it out so the build flags every use, and check each dialog filled with data (2026-11-30).
+- Avalonia: a style cannot override a value written directly in a control's template (calendar sizes, grey sheet): set it in a TemplateApplied handler, and measure the visual tree to confirm.
+- Mac: every rebuild is signed ad hoc, so installing it drops the Accessibility permission: install first, then have the user grant it. Check for an open dialog (window list) before restarting the live app.
+
+- 2026-11-30: Avalonia `Window.Opened` fires on every `Show()` (WinUI-ported "once at start" code must guard it). Test window features after close + reopen, not just a fresh start.
+
+- 2026-11-30: Avalonia ItemsRepeater reuses a plain template's element for other items: rows show out of order or twice. Rebuild content on DataContext change, and test lists by comparing row order while scrolling.
+- Lazy items of guessed height need scroll anchoring (`RegisterAnchorCandidate`), or scrolling up jumps; test upward scroll at the narrowest width.
+- Avalonia centres a stretched control capped by MaxWidth: set HorizontalAlignment Left or drop the cap.

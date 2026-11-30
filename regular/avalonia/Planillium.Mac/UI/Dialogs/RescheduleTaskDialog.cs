@@ -29,7 +29,6 @@ public static class RescheduleTaskDialog
 
         var picker = new CalendarDatePicker
         {
-            Header = $"Reschedule '{task.Task.Text}' to:",
             MinDate = minOffset,
             Date = minOffset,
             PlaceholderText = "Pick a date",
@@ -58,7 +57,7 @@ public static class RescheduleTaskDialog
             FontSize = 12,
             Foreground = (Brush)Ui.Brush("TextFillColorSecondaryBrush"),
         });
-        panel.Children.Add(picker);
+        panel.Children.Add(Ui.Labelled($"Reschedule '{task.Task.Text}' to:", picker));
 
         var dialog = DialogControls.Build(xamlRoot, "Reschedule task", panel,
             primaryButtonText: "Move", closeButtonText: "Cancel", defaultButton: ContentDialogButton.Primary);

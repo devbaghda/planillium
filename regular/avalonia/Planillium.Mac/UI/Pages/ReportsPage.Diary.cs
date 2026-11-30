@@ -847,8 +847,9 @@ public sealed partial class ReportsPage
     private const int DefaultDiaryRowsShown = 40;
 
     /// <summary>Builds one diary row when the ItemsRepeater brings it near the screen (G5).
-    /// No pooling, same as SchedulePage's DayCardElementFactory: each row closes over its own
-    /// entry's handlers, so a reused row would need rewiring anyway.
+    /// The Mac repeater pools a plain template's elements and hands one back for a different entry
+    /// (2026-11-30: rows showed out of order and twice). So the element is an empty holder, and the row
+    /// inside it is built again whenever the holder is given an entry.
     ///
     /// Holds its row builder only WEAKLY; the page keeps the current one alive in
     /// _diaryRowBuilder. Measured: with a strong reference every diary list ever shown stayed in
@@ -862,10 +863,15 @@ public sealed partial class ReportsPage
         private readonly WeakReference<Func<ReportData.DiaryEntry, UIElement>> _build;
         public DiaryRowElementFactory(Func<ReportData.DiaryEntry, UIElement> build) => _build = new(build);
         public bool Match(object? data) => data is ReportData.DiaryEntry;
-        public Control? Build(object? data) =>
-            // An old, already-replaced list can't be on screen, so an empty element is never seen.
-            _build.TryGetTarget(out var build) ? build((ReportData.DiaryEntry)data!) : new Grid();
-        
+        public Control? Build(object? data)
+        {
+            var holder = new Avalonia.Controls.Decorator();
+            // An old, already-replaced list can't be on screen, so an empty holder is never seen.
+            holder.DataContextChanged += (_, _) => holder.Child =
+                holder.DataContext is ReportData.DiaryEntry entry && _build.TryGetTarget(out var build)
+                    ? (Control)build(entry) : null;
+            return holder;
+        }
     }
 
     /// <summary>The row builder of the diary list currently shown; see DiaryRowElementFactory.</summary>

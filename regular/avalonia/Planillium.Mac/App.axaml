@@ -43,6 +43,7 @@
 
     <Application.Styles>
         <FluentTheme />
+        <StyleInclude Source="avares://Planillium.Mac/UI/CalendarStyles.axaml" />
         <!-- Fluent's date-picker button draws only a dot over today's number; show a plain calendar icon. -->
         <Style Selector="CalendarDatePicker /template/ Button#PART_Button">
             <Setter Property="Template">

@@ -5,6 +5,11 @@ going forward; the original Python/Tkinter version is retired.
 
 ## Unreleased
 
+- **Mac: Today and Schedule fit one window.** Each plan is a foldable band with its own scrolling box; the boxes share the window height, and the page scrolls only when they cannot fit. On Today, duration, note and Details sit at the right of each task, and TickTick is one band, folded at first. On Schedule, Day off sits in the day's heading line.
+- **Mac: Reports diary rows stay in order while scrolling.** They could appear out of order or repeated.
+- **Mac: diary rows no longer double.** Reopening the window from the menu bar started a second tracker, so idle and other time was recorded twice (and a paused tracker restarted).
+- **Mac: smaller, cleaner date calendar.** About two-thirds the previous size, all its text the same size as the date box, other months dimmed, no grey blocks, and it opens lined up with the date box.
+- **Mac: "Replan all overdue" shows which task each date belongs to.** Task names were missing there; the captions above date pickers and drop-down lists (Reschedule, Add task, diary dialogs, learned rules) are back too.
 - **Mac: every page scrolls to its very end.** The last rows (for example today's diary on Reports) are no longer cut off.
 - **Mac: the date button shows a calendar icon** instead of a dot over a number.
 - **Mac: the Reports pie uses the stronger Windows blue.**

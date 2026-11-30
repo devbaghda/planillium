@@ -14,11 +14,24 @@ public sealed partial class SchedulePage : Page
 {
     private const double MaxContentWidth = 860;
 
-    // Plan.Id of every plan the user has manually collapsed. An instance field, not a
-    // local — Render() rebuilds every plan's UI from scratch on every save/toggle/day
-    // rollover, so this is the only thing that survives a rebuild to remember which
-    // plans were closed. Cleared only by navigating away and back (a fresh page instance).
+    // Plan.Id of every plan the user has folded. Render() rebuilds every plan's UI from scratch on every
+    // save/toggle/day rollover, so the fold state and each box's scroll position live on the page instance.
     private readonly HashSet<string> _collapsedPlans = new();
+    private readonly Dictionary<string, ScrollBox> _boxes = new();
+    private readonly Dictionary<string, double> _offsets = new();
+    // The height each day card really had, so a rebuilt box keeps its length and its scroll position.
+    private readonly Dictionary<(string PlanId, int Day), double> _dayHeights = new();
+
+    private void AddSection(Control c) => ContentColumn.Children.Add(c);
+
+    private void ClearSections()
+    {
+        // A folded box reports no scroll position, so its saved one is kept.
+        foreach (var (id, box) in _boxes)
+            if (box.IsVisible && box.Scroller.Offset.Y > 0) _offsets[id] = box.Scroller.Offset.Y;
+        _boxes.Clear();
+        while (ContentColumn.Children.Count > _fixedTop) ContentColumn.Children.RemoveAt(_fixedTop);
+    }
 
     public SchedulePage()
     {
@@ -36,7 +49,7 @@ public sealed partial class SchedulePage : Page
     protected override void OnNavigatedTo(NavigationEventArgs e)
     {
         base.OnNavigatedTo(e);
-        Render();
+        Render(scrollToToday: true);
     }
 
     private static Brush Res(string key) => Ui.Brush(key);
@@ -45,17 +58,15 @@ public sealed partial class SchedulePage : Page
     /// refresh when the calendar date rolls over while this cached page stays on screen —
     /// see TodayPage.Render's matching doc comment for the full reasoning (2026-07-24 user
     /// report).</summary>
-    /// <param name="scrollToToday">Whether a freshly-built plan should snap its viewport to
-    /// today's row. True for every real navigation/user action; MainWindow's day-change
-    /// watcher passes false — without this, its silent midnight refresh would yank the view
-    /// back to today even if the user was deliberately looking at a different day
-    /// (2026-07-24 audit finding #3).</param>
-    internal void Render(bool scrollToToday = true)
+    /// <param name="scrollToToday">Whether each plan's box should open with today at its top. True only
+    /// when the page is opened; after a user action or MainWindow's midnight refresh the boxes stay where
+    /// they are (2026-07-24 audit finding #3; 2026-11-30 one-page layout).</param>
+    internal void Render(bool scrollToToday = false)
     {
         // See TaskNoteView.ResetActiveEdits' doc comment — every note widget below is about
         // to be rebuilt from scratch regardless of why this Render() was called.
         TaskNoteView.ResetActiveEdits();
-        Sections.Children.Clear();
+        ClearSections();
         // Every render clears any stale error from a previous failed save —
         // otherwise the banner outlives the failure it reported, even once
         // later actions succeed fine (round-5 audit finding #7).
@@ -69,7 +80,7 @@ public sealed partial class SchedulePage : Page
         catch (Exception ex)
         {
             Log.Error("SchedulePage.Render (plans)", ex);
-            Sections.Children.Add(new TextBlock { Text = Log.Friendly("Couldn't load your plans", ex) });
+            AddSection(new TextBlock { Text = Log.Friendly("Couldn't load your plans", ex) });
             return;
         }
 
@@ -79,8 +90,8 @@ public sealed partial class SchedulePage : Page
             // near-copy that had already drifted in wording (round-5 audit finding #19;
             // originally added to match Today per 2026-07-09 audit finding #33).
             Subtitle.Text = "No active plans.";
-            Sections.Children.Add(Views.EmptyPlansState.Build(this,
-                "Add a plan on the Plans page, or right here, to see it on your schedule.", () => Render()));
+            AddSection(Views.EmptyPlansState.Build(this,
+                "Add a plan on the Plans page, or right here, to see it on your schedule.", () => Render(scrollToToday: true)));
             return;
         }
         Subtitle.Text = "Move tasks, take days off — the plan flexes, the goal doesn't.";
@@ -97,28 +108,8 @@ public sealed partial class SchedulePage : Page
         catch (Exception ex)
         {
             Log.Error("SchedulePage.Render", ex);
-            Sections.Children.Add(new TextBlock { Text = Log.Friendly("Couldn't load your schedule", ex) });
+            AddSection(new TextBlock { Text = Log.Friendly("Couldn't load your schedule", ex) });
         }
-    }
-
-    /// <summary>Cheap per-day data — building this for every day in a long plan is
-    /// trivial; building the actual DayCard UI tree for every day is not (that was
-    /// the whole cost problem). ItemsRepeater only calls the factory below for
-    /// days that are actually near the viewport.</summary>
-    private sealed record ScheduleDayItem(Plan Plan, int Day, bool IsToday, bool IsOff,
-        List<AssignedTask> DayTasks, Dictionary<string, string> Notes);
-
-    private sealed class DayCardElementFactory : Avalonia.Controls.Templates.IDataTemplate
-    {
-        private readonly Func<ScheduleDayItem, UIElement> _build;
-        public DayCardElementFactory(Func<ScheduleDayItem, UIElement> build) => _build = build;
-        public bool Match(object? data) => data is ScheduleDayItem;
-        public Control? Build(object? data) => _build((ScheduleDayItem)data!);
-        // No pooling: each DayCard closes over its own plan/day/task state rather
-        // than binding to a reusable template, so a recycled container would need
-        // its handlers rewired anyway. Discarding and rebuilding on re-entry into
-        // view still avoids the original problem (building every day up front).
-        
     }
 
     private void RenderPlan(Plan plan, Database db, ScoreService score,
@@ -133,46 +124,12 @@ public sealed partial class SchedulePage : Page
         var lastDay = Math.Max(plan.TotalDaysComputed,
                                tasks.Count > 0 ? tasks.Max(t => t.AssignedDay) : 1);
 
-        var isCollapsed = _collapsedPlans.Contains(plan.Id);
-
-        // Clickable header — chevron + title — same manual click-to-expand pattern as
-        // ReportsPage's "time by app" rows (that file's own doc comment explains why a
-        // native Expander was rejected: its own card chrome draws a different inset than
-        // a plain row, so headers stop lining up with everything else on the page).
-        var header = new Grid { Margin = new Thickness(0, 8, 0, 4) };
-        header.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-        header.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        header.Children.Add(new TextBlock
-        {
-            // Progress day, matching Today/Plans — planDay (the calendar day) still drives
-            // everything below it: which card is highlighted as today, what counts as
-            // overdue, where the view scrolls to (2026-08-04, Plan.ProgressDay).
-            Text = $"{plan.Name} — day {plan.ProgressDay(tasks, lastDay)} of {lastDay}",
-            FontSize = 20, FontWeight = FontWeight.SemiBold,
-            VerticalAlignment = VerticalAlignment.Center,
-        });
-        var chevron = new FontIcon
-        {
-            Glyph = isCollapsed ? "" : "",
-            FontSize = 14,
-            Margin = new Thickness(8, 0, 4, 0),
-            VerticalAlignment = VerticalAlignment.Center,
-            Foreground = Res("TextFillColorSecondaryBrush"),
-        };
-        Grid.SetColumn(chevron, 1);
-        header.Children.Add(chevron);
-        header.IsTabStop = true;
-        AutomationProperties.SetHelpText(header, "Press Enter or Space to expand or collapse.");
-        Sections.Children.Add(header);
-
-        // Data only here — no UI construction — so a 160-day plan costs a
-        // list of records, not 160 Grids/Borders/TextBlocks built up front.
-        var items = new List<ScheduleDayItem>();
+        // Each plan gets its own scroll box. Cards are built only near the visible part (LazyItem); a
+        // virtualizing ItemsRepeater here drew days out of order and left the end of the box blank
+        // (2026-11-30, 0q).
+        var days = new StackPanel { Spacing = 8, Margin = new Thickness(8) };
         var todayIndex = -1;
 
-        // A long plan (e.g. 160 days) was rendering a full DayCard — Grid,
-        // Border, multiple TextBlocks — for every single future day even
-        // when empty, 150+ mostly-blank cards on every visit to this page.
         // Cap the empty-future window to 3 weeks out; anything with real
         // content (tasks, or marked off) still always renders regardless
         // of distance, so nothing actually useful is hidden.
@@ -186,81 +143,47 @@ public sealed partial class SchedulePage : Page
             if (day < planDay && dayTasks.Count == 0 && !isOff) continue;
             if (day > lookahead && dayTasks.Count == 0 && !isOff) continue;
 
-            if (isToday) todayIndex = items.Count;
-            items.Add(new ScheduleDayItem(plan, day, isToday, isOff, dayTasks, notes));
+            var d = day;
+            // Expected height: the heading line plus about one two-line row per task.
+            var expected = _dayHeights.TryGetValue((plan.Id, d), out var known)
+                ? known : 36 + Math.Max(20, 45 * dayTasks.Count);
+            var item = new LazyItem(() => DayCard(plan, d, isToday, isOff, dayTasks, notes), expected);
+            item.SizeChanged += (_, e) => { if (item.Child != null) _dayHeights[(plan.Id, d)] = e.NewSize.Height; };
+            if (isToday) todayIndex = days.Children.Count;
+            days.Children.Add(item);
         }
 
-        // Each plan gets its own bounded scroll box instead of every plan's
-        // day cards pouring into one shared list — with 2 active plans,
-        // reaching the second plan used to mean scrolling past the whole
-        // first one first. The ScrollViewer is also what makes the
-        // ItemsRepeater below virtualize: it only realizes DayCards for
-        // days actually within (or near) this 440px viewport.
-        var repeater = new ItemsRepeater
-        {
-            ItemsSource = items,
-            Layout = new StackLayout { Spacing = 12 },
-            ItemTemplate = new DayCardElementFactory(item =>
-                DayCard(item.Plan, item.Day, item.IsToday, item.IsOff, item.DayTasks, item.Notes)),
-        };
-        var scroller = new ScrollViewer
-        {
-            Height = 440,
-            Padding = new Thickness(0, 0, 8, 0),
-            Content = repeater,
-            VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
-            HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
-        };
-        var card = new Border
-        {
-            BorderBrush = Res("CardStrokeColorDefaultBrush"),
-            BorderThickness = new Thickness(1),
-            CornerRadius = new CornerRadius(8),
-            Padding = new Thickness(4),
-            Child = scroller,
-            IsVisible = !(isCollapsed),
-        };
-        Sections.Children.Add(card);
+        var box = new ScrollBox(days);
+        _boxes[plan.Id] = box;
+        // Progress day, matching Today/Plans — planDay (the calendar day) still drives
+        // everything inside: which card is highlighted as today, what counts as
+        // overdue, where the box opens (2026-08-04, Plan.ProgressDay).
+        AddSection(Band.Header($"{plan.Name} — day {plan.ProgressDay(tasks, lastDay)} of {lastDay}", null,
+            box, plan.Name, plan.Id, _collapsedPlans));
+        AddSection(box);
 
-        void SetHeaderState(bool collapsed)
-        {
-            Ui.Name(header,
-                $"{plan.Name}, {(collapsed ? "collapsed" : "expanded")}");
-        }
-        SetHeaderState(isCollapsed);
-        void ToggleCollapse()
-        {
-            var collapsed = card.IsVisible;
-            card.IsVisible = !(collapsed);
-            chevron.Glyph = collapsed ? "" : "";
-            SetHeaderState(collapsed);
-            if (collapsed) _collapsedPlans.Add(plan.Id); else _collapsedPlans.Remove(plan.Id);
-        }
-        header.Tapped += (_, _) => ToggleCollapse();
-        header.KeyDown += (_, e) =>
-        {
-            if (e.Key is Key.Enter or Key.Space)
-            {
-                ToggleCollapse();
-                e.Handled = true;
-            }
-        };
-
-        // Land this plan's own viewport on its own today, not Day 1. Deferred
-        // to Loaded (rather than called inline like the old eager StackPanel
-        // version could) because the repeater can't realize/measure an item
-        // by index until it's actually been through a layout pass. Skipped
-        // entirely for a plan that starts collapsed — a Visibility.Collapsed
-        // subtree gets no layout pass, so there's nothing to bring into view yet.
-        if (todayIndex >= 0 && scrollToToday && !isCollapsed)
+        // Position this plan's own box: on today when the page is opened (or never positioned),
+        // otherwise where it was before the rebuild. A folded box does this when first unfolded.
+        if (scrollToToday) _offsets.Remove(plan.Id);
+        if (_offsets.TryGetValue(plan.Id, out var y))
+            box.WhenLaidOut(() => box.Scroller.Offset = new Vector(0, y));
+        else if (todayIndex >= 0)
         {
             var idx = todayIndex;
-            repeater.Loaded += (_, _) =>
-            {
-                if (repeater.GetOrCreateElement(idx) is FrameworkElement el)
-                    el.BringIntoView();
-            };
+            box.WhenLaidOut(() => ShowAtTop(box.Scroller, days, idx));
         }
+    }
+
+    /// <summary>Scrolls a plan's box so day <paramref name="index"/> is at its top, moving that box only
+    /// (BringIntoView would also scroll the page).</summary>
+    private static void ShowAtTop(ScrollViewer scroller, Panel days, int index)
+    {
+        // Build the days around the target first, so their real heights are in place before measuring.
+        for (var i = Math.Max(0, index - 6); i < Math.Min(days.Children.Count, index + 8); i++)
+            (days.Children[i] as LazyItem)?.Build();
+        scroller.UpdateLayout();
+        if (days.Children[index].TranslatePoint(new Point(0, 0), days) is not { } at) return;
+        scroller.Offset = new Vector(0, Math.Max(0, at.Y + days.Margin.Top - 6));
     }
 
     private FrameworkElement DayCard(Plan plan, int day, bool isToday, bool isOff,
@@ -270,16 +193,18 @@ public sealed partial class SchedulePage : Page
         var date = plan.DateForPlanDay(day);
         var overdueCount = dayTasks.Count(t => t.Overdue);
 
-        var grid = new Grid();
-        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-
-        var left = new StackPanel { Spacing = 6 };
+        var body = new StackPanel();
+        var heading = new Grid
+        {
+            Margin = new Thickness(14, 8, 14, 4), MinHeight = 20,
+            ColumnDefinitions = new ColumnDefinitions("*,Auto"),
+        };
         var header = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 10 };
         header.Children.Add(new TextBlock
         {
             Text = $"Day {day}",
             FontWeight = FontWeight.SemiBold,
+            VerticalAlignment = VerticalAlignment.Center,
         });
         header.Children.Add(new TextBlock
         {
@@ -293,21 +218,8 @@ public sealed partial class SchedulePage : Page
         if (isOff) header.Children.Add(Chip("Day off", "SubtleFillColorSecondaryBrush"));
         if (overdueCount > 0)
             header.Children.Add(Chip($"{overdueCount} overdue", "SystemFillColorCriticalBackgroundBrush"));
-        left.Children.Add(header);
-
-        if (dayTasks.Count == 0 && !isOff)
-            left.Children.Add(new TextBlock
-            {
-                Text = "No tasks",
-                FontSize = 12,
-                Foreground = Res("TextFillColorTertiaryBrush"),
-            });
-
-        foreach (var t in dayTasks.OrderBy(t => t.Completed))
-            left.Children.Add(TaskRow(plan, t, planDay, notes.GetValueOrDefault(t.Task.Text)));
-
-        Grid.SetColumn(left, 0);
-        grid.Children.Add(left);
+        heading.Children.Add(header);
+        body.Children.Add(heading);
 
         // Day-off toggle: only meaningful from today onward.
         if (day >= planDay)
@@ -316,8 +228,8 @@ public sealed partial class SchedulePage : Page
             {
                 Content = isOff ? "Undo day off" : "Day off",
                 FontSize = 12,
-                Padding = new Thickness(6, 2, 6, 2),
-                VerticalAlignment = VerticalAlignment.Top,
+                Padding = new Thickness(0),
+                VerticalAlignment = VerticalAlignment.Center,
             };
             Ui.Name(toggle,
                 $"{(isOff ? "Undo day off" : "Day off")}: {date.ToDisplayDateFull()}");
@@ -327,7 +239,24 @@ public sealed partial class SchedulePage : Page
                 "SchedulePage.DayOff",
                 ok => { Render(); MainWindow.Instance?.RefreshScore(); if (!ok) SaveErrorBar.IsOpen = true; });
             Grid.SetColumn(toggle, 1);
-            grid.Children.Add(toggle);
+            heading.Children.Add(toggle);
+        }
+
+        if (dayTasks.Count == 0 && !isOff)
+            body.Children.Add(new TextBlock
+            {
+                Text = "No tasks",
+                FontSize = 12,
+                Foreground = Res("TextFillColorTertiaryBrush"),
+                Margin = new Thickness(14, 0, 14, 8),
+            });
+
+        var first = true;
+        foreach (var t in dayTasks.OrderBy(t => t.Completed))
+        {
+            if (!first) body.Children.Add(Band.Divider());
+            first = false;
+            body.Children.Add(TaskRow(plan, t, planDay, notes.GetValueOrDefault(t.Task.Text)));
         }
 
         return new Border
@@ -337,14 +266,13 @@ public sealed partial class SchedulePage : Page
                                   : Res("CardStrokeColorDefaultBrush"),
             BorderThickness = new Thickness(1),
             CornerRadius = new CornerRadius(8),
-            Padding = new Thickness(16, 12, 16, 12),
-            Child = grid,
+            Child = body,
         };
     }
 
     private FrameworkElement TaskRow(Plan plan, AssignedTask t, int planDay, string? note)
     {
-        var row = new Grid();
+        var row = new Grid { Margin = new Thickness(14, 6, 14, 6), ColumnSpacing = 10 };
         row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
@@ -354,8 +282,8 @@ public sealed partial class SchedulePage : Page
         var check = new CheckBox
         {
             IsChecked = t.Completed,
-            MinWidth = 0,
-            Margin = new Thickness(0, -4, 2, 0),
+            MinWidth = 0, MinHeight = 0,
+            Padding = new Thickness(0),
             VerticalAlignment = VerticalAlignment.Top,
         };
         Ui.Name(check, t.Task.Text);
@@ -396,15 +324,19 @@ public sealed partial class SchedulePage : Page
             else Ui.StatusRuns(caption, "TextFillColorTertiaryBrush", (plain, null));
             textPanel.Children.Add(caption);
         }
-        textPanel.Children.Add(TaskNoteView.Build(note, plan.Id, t.Task.Text, "SchedulePage.SetTaskNote",
-            onError: () => SaveErrorBar.IsOpen = true));
+        var noteParts = TaskNoteView.Build(note, plan.Id, t.Task.Text, "SchedulePage.SetTaskNote",
+            onError: () => SaveErrorBar.IsOpen = true);
+        textPanel.Children.Add(noteParts.Body);
         Grid.SetColumn(textPanel, 1);
         row.Children.Add(textPanel);
 
         // Move/Reschedule and Details are independent — a task can be both
         // overdue and have a detail worth reading — so they share one
         // action column instead of competing for it.
-        var actions = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4 };
+        var actions = new StackPanel
+        {
+            Orientation = Orientation.Horizontal, Spacing = 12, VerticalAlignment = VerticalAlignment.Top,
+        };
 
         if (!t.Completed)
         {
@@ -414,7 +346,7 @@ public sealed partial class SchedulePage : Page
                 {
                     Content = "Move to today",
                     FontSize = 12,
-                    Padding = new Thickness(6, 0, 6, 0),
+                    Padding = new Thickness(0),
                     VerticalAlignment = VerticalAlignment.Top,
                 };
                 Ui.Name(move, $"Move to today: {t.Task.Text}");
@@ -434,7 +366,7 @@ public sealed partial class SchedulePage : Page
             {
                 Content = "Reschedule…",
                 FontSize = 12,
-                Padding = new Thickness(6, 0, 6, 0),
+                Padding = new Thickness(0),
                 VerticalAlignment = VerticalAlignment.Top,
             };
             Ui.Name(reschedule, $"Reschedule: {t.Task.Text}");
@@ -456,18 +388,18 @@ public sealed partial class SchedulePage : Page
             actions.Children.Add(reschedule);
         }
 
+        noteParts.Link.VerticalAlignment = VerticalAlignment.Top;
+        actions.Children.Add(noteParts.Link);
+
         if (t.Task.Detail is { Length: > 0 })
         {
             var details = TaskDetailsLink.Build(XamlRoot, t.Task,
-                new Thickness(6, 0, 6, 0), VerticalAlignment.Top);
+                new Thickness(0), VerticalAlignment.Top);
             actions.Children.Add(details);
         }
 
-        if (actions.Children.Count > 0)
-        {
-            Grid.SetColumn(actions, 2);
-            row.Children.Add(actions);
-        }
+        Grid.SetColumn(actions, 2);
+        row.Children.Add(actions);
 
         return row;
     }

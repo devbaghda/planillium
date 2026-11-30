@@ -19,7 +19,6 @@ public static class AddTaskDialog
     {
         var picker = new CalendarDatePicker
         {
-            Header = "Day",
             MinDate = new DateTimeOffset(plan.StartDateParsed.ToDateTime(TimeOnly.MinValue)),
             Date = new DateTimeOffset(DateTime.Today),
             PlaceholderText = "Pick a date",
@@ -54,7 +53,7 @@ public static class AddTaskDialog
         };
 
         var panel = new StackPanel { Spacing = 10, MinWidth = 320 };
-        panel.Children.Add(picker);
+        panel.Children.Add(Ui.Labelled("Day", picker));
         panel.Children.Add(title);
         panel.Children.Add(detail);
         panel.Children.Add(duration);

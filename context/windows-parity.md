@@ -1,0 +1,22 @@
+# Mac changes to carry over to Windows later
+
+User, 30 Nov 2026: "MAC only, but keep the track of changes now and in the future to make those to the windows
+version later as well." Every Mac change gets one row here in the same pass. Port only when the user asks.
+
+## Waiting for Windows
+
+| Date | Change on Mac | Windows today (code check 30 Nov, not run) | Acceptance file |
+|---|---|---|---|
+| 25 Nov | Colour theme setting: Mint / Muted blue | no such setting found | `2026-11-25-mac-themes-status-text.md` |
+| 25 Nov | Only the status words are coloured ("N days late", drift card, due line, balance figures) | late caption and drift text are single strings; screens not compared | same |
+| 29 Nov | Overdue task titles in regular text colour | titles red (`Views/TaskRowStyle.cs`) | `2026-11-29-mac-names-lock-quit-colours.md` |
+| 29 Nov | Dark "late" colour rose #F58CA6 | not ported | same |
+| 30 Nov | Today and Schedule fit one window: a foldable band and scroll box per plan; shared height, minimum 96; Today's duration/note/Details at the right; TickTick a folded band; Day off in the day heading; days drawn only when near view | not ported; Schedule box height not checked | `2026-11-30-mac-one-page.md` |
+
+All these requests said "Mac" when made, so confirm each one when porting starts.
+
+## Nothing to port
+
+Mac-only faults, or the Mac catching up with Windows: app names, screen lock, quit/log-out, page bottom cut off,
+date icon, pie colour, opacity, field captions (30 Nov), compact calendar (30 Nov), doubled diary rows (30 Nov),
+diary rows out of order while scrolling (30 Nov; Avalonia list reuse, Windows diary not checked).

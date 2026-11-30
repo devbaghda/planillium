@@ -233,19 +233,17 @@ public sealed partial class SettingsPage
                 Header = "Words from the window title, separated by commas (any one of them matches). Leave empty for every window of this app.",
                 Text = wordsText, AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, MinHeight = 64,
             };
-            var catBox = new ComboBox { Header = "Category", HorizontalAlignment = HorizontalAlignment.Stretch };
+            var catBox = new ComboBox { HorizontalAlignment = HorizontalAlignment.Stretch };
             foreach (var (label, value) in DiaryCategory.EditableOptions)
                 catBox.Items.Add(new ComboBoxItem { Content = label, Tag = value });
             catBox.SelectedIndex = Math.Max(0, Array.FindIndex(DiaryCategory.EditableOptions, c => c.Value == category));
-            var tagBox = new ComboBox { Header = "Tag (optional)", HorizontalAlignment = HorizontalAlignment.Stretch };
+            var tagBox = new ComboBox { HorizontalAlignment = HorizontalAlignment.Stretch };
             tagBox.Items.Add(new ComboBoxItem { Content = "(none)", Tag = null });
             foreach (var (label, value) in DiaryTag.Options)
                 tagBox.Items.Add(new ComboBoxItem { Content = label, Tag = value });
             var tagIdx = tag == null ? 0 : Array.FindIndex(DiaryTag.Options, t => string.Equals(t.Value, tag, StringComparison.OrdinalIgnoreCase)) + 1;
             tagBox.SelectedIndex = Math.Max(0, tagIdx);
             Ui.Name(wordsBox, "Rule words");
-            Ui.Name(catBox, "Rule category");
-            Ui.Name(tagBox, "Rule tag");
 
             var panel = new StackPanel { Spacing = 12, MinWidth = 380 };
             ComboBox? appBox = null;
@@ -253,17 +251,19 @@ public sealed partial class SettingsPage
             {
                 appBox = new ComboBox
                 {
-                    Header = "App (pick or type)", IsEditable = true, HorizontalAlignment = HorizontalAlignment.Stretch,
+                    IsEditable = true, HorizontalAlignment = HorizontalAlignment.Stretch,
                     ItemsSource = knownApps, Text = app ?? "",
                 };
+                panel.Children.Add(Ui.Labelled("App (pick or type)", appBox));
                 Ui.Name(appBox, "Rule app");
-                panel.Children.Add(appBox);
             }
             else
                 panel.Children.Add(new TextBlock { Text = $"App: {app}", FontWeight = FontWeights.SemiBold });
             panel.Children.Add(wordsBox);
-            panel.Children.Add(catBox);
-            panel.Children.Add(tagBox);
+            panel.Children.Add(Ui.Labelled("Category", catBox));
+            panel.Children.Add(Ui.Labelled("Tag (optional)", tagBox));
+            Ui.Name(catBox, "Rule category");
+            Ui.Name(tagBox, "Rule tag");
             if (error != null)
                 panel.Children.Add(new TextBlock
                 {

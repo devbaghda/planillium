@@ -14,6 +14,8 @@
 
 ## Done
 
+### 2026-11-30 -- Mac doubled diary rows: fix installed 15:10 and nine duplicate `time_diary` rows of 30 Nov deleted (user confirmed both; backup `data/backups/pre-dedup-2026-11-30.db`). Cause: Avalonia raises `Opened` on every `Show()`, so each menu-bar reopen started another tracker. Permission approved and checked 15:16; the two 26 Nov doubles (24939, 24940) deleted too (backup `pre-dedup-2026-11-26.db`).
+
 ### 2026-11-30 -- Mac: pages scroll to their end (Avalonia leaves `ScrollViewer.Padding` out of the scroll range; gap moved to a wrapper), date button shows a calendar icon, pie/legend/bars in Windows blue (`ChartBrush`, standard #005FB8/#60CDFF, assumed), opacity makes the window see-through (`Platform/WindowOpacity.cs`, NSWindow alpha). Windows code unchanged. Acceptance and verdict: `context/acceptance/2026-11-29-mac-scroll-picker-pie-opacity.md`. Seen, not fixed: `PaidWork_Equals...(Week)` fails only in the full test run.
 
 ### 2026-11-29 -- Mac (user: "fix 1-3, neutral titles, A"): window titles composed like Windows' app names (`Platform/WindowTitle.cs`); screen lock polled every 5 s ("Screen locked"); macOS quit/log-out no longer blocked, app named Planillium; overdue titles neutral, only "N days late" coloured; dark late/loss colour #F58CA6. Windows code unchanged. Already-recorded rows keep old names. Installed the same day (Planillium added to the Hammerspoon keep list); owed checks: CONTEXT item 0n.
@@ -642,3 +644,147 @@ User change: on a manual day off the app behaves as outside working hours (confi
 
 ## 2026-11-26
 - Mac: Mint + Muted blue themes (light/dark), Settings "Colour theme", Fluent accent tied to theme; status text colours only figure + status word (drift card, Plans due line, Today overdue caption, sidebar balances, Reports Total score). Not touched: shared `OverdueCaption` (Windows code), overdue task title stays red (task state).
+
+## 2026-11-30 (later)
+- Mac: replan dialog listed bare dates. Cause: the compat date picker/drop-down/suggest box turned WinUI `Header` into a placeholder, gone once a value is set. `Header` removed from the three; captions via `Ui.Labelled`. Replan, Today page end and Add diary entry seen on scratch data; the other dialogs by code + build. Installed in /Applications 11:54 together with the 0o fixes (previous app: `dist/Planillium-previous-1.2.0-3f20d41.zip`). Acceptance: `context/acceptance/2026-11-30-mac-field-captions.md`.
+- Mac: date-picker calendar made compact (user: dates too big). `UI/CalendarStyles.axaml` + `UI/CalendarSizing.cs` (Fluent writes the 294/290 minimum sizes and grey sheet in its template; styles cannot override them). Built into `dist/Planillium.app`; previous app `dist/Planillium-previous-1.2.0-1dc8879-captions.zip`. Same day 13:34: all calendar text 14, as the date box (weekday names set in code: fixed at 12 by Fluent). Acceptance: `context/acceptance/2026-11-30-mac-compact-calendar.md`.
+
+### 2026-11-30 -- Mac: every diary row doubled after a reopen (Avalonia `Window.Opened` fires on every `Show()`; tracker now starts once, `StartTracker` stops any old one, logs "tracking started"). 4 trackers -> 1 on scratch root. Built into `dist/`. Acceptance: `context/acceptance/2026-11-30-mac-double-tracker.md`.
+
+## Moved verbatim from CONTEXT.md (2026-11-30 compaction): header, sections 1-6
+
+# Planillium — Project Context
+
+> Handoff document. Read in full at session start. Records what was decided, what it cost to work
+> out, and what must not be redone. `CLAUDE.md` is *how to work here*; this file is *what is true
+> here*. The **settled business rules and standing lessons** live next door in `DECISIONS.md` — a
+> lookup register, not a read-through, unaffected by the split below.
+>
+> **Compaction threshold: 400 lines** — `wc -l`, not PowerShell's `Measure-Object -Line` (it skips
+> blank lines and under-reported this file by ~60). **Migrated 2026-09-14** to the split scheme (see
+> `~/.claude/CLAUDE.md` → Keeping knowledge current): the schema/format reference and the full
+> session-log history moved verbatim to `context/*.md` (never compacted, no size ceiling); this
+> file stays thin — current state, rules, a short decisions-highlights list, open items with dates,
+> and a Section Index. `DECISIONS.md` was **not** absorbed into `context/` — it's a mature,
+> independent register, pre-dating this scheme (split out 2026-08-04 for the identical reason),
+> and moving it would mean auditing every cross-reference for no benefit. Last updated 30 Nov 2026.
+
+---
+
+### 1. What this is
+
+A desktop personal mentor and accountability companion that tracks the user's progress across up
+to 3 active life/career plans simultaneously. It monitors his activity, keeps him on-plan, logs
+his full day (06:00–20:00), and generates weekly reports.
+
+**The user:** Location Milan, Italy (moving to Utrecht/Eindhoven, NL). Goal: land a Dutch Digital
+Transformation Manager role → HSM visa → EU citizenship. Key tools: Power BI, Power Platform,
+SharePoint, MBA from Bologna. Active plans: Netherlands Relocation, The Complete 10-Level Claude
+Code Mastery Guide (both under `plans/active/`).
+
+Display name, internal rename history and the three legacy-compat exceptions:
+`context/domain.md` — "Display name and internal rename history".
+
+### 2. Current state
+
+Phase: **shipped, in daily live use** (v1.2.0+, public GitHub repo). **The WinUI app
+(`regular/winui/Planillium.App`) is THE app** — full architecture, directory map and tech stack:
+`context/domain.md` — "App architecture" and "Tech stack". Automated test suite: 169/169 as of
+2026-10-01 (agentic side 243), stable at any time of day — `ActivityTrackerPendingGapTests`' former
+time-of-day-dependent flake (previously time-of-day-dependent within ~3h of midnight) is fixed,
+not just unlucky-not-to-hit; see `context/todos.md` Session log 09-22.
+
+**Latest (2026-11-05, pushed 0eb183d, live Release rebuilt):** Reports tables carry Paid hours / Unearned income / Paid-work income / Balance (first column 130 px so no sideways scroll); Diary bulk marks are two menus (Set category incl. Paid, Set tag), Paid/Idle teach no rules; apps pie is a donut with legend share bars. Suite 286/286. Detail: `context/todos.md` 2026-11-05.
+
+**Latest (2026-11-20, pushed 4144476, live Release rebuilt and running):** a manual day off now tracks like non-working hours (only confident on-plan / pay-tagged work recorded; no idle rows, no gap question, no alert; evening review asks nothing); replaces the 2026-07-17 "keep tracking normally" rule (DECISIONS rule 10). Day-off check re-read every 2 min, not once a day. Suite 350/350. Poll-level behaviour NOT seen live (code inspection only). Acceptance: `context/acceptance/2026-11-20-day-off-tracks-like-after-hours.md`. Stray GitHub branches gone: only `master` on origin (checked 2026-11-29).
+
+**Latest (2026-11-25, committed 474462f and pushed to origin/master): Mac version.** New Avalonia project `regular/avalonia/Planillium.Mac/` (Windows project untouched; shared `Services/`+`Models/` compiled by link; 7 Mac replacements in `Platform/`). Runs on a DATA COPY at `~/CLAUDE/Planillium-mac-data/` via `MENTOR_ROOT`; without it the app needs `~/Library/Application Support/Planillium` (created 2026-11-25 as a copy of that folder; `/Applications/Planillium.app` installed, opens with that data, uses the real Keychain). MENTOR_ROOT runs never touch the real Keychain/AI/TickTick. Build the app: `tools/build-app.sh` -> `dist/Planillium.app`. Verified: pages, task completion on copy, tracking, hide/Quit, Keychain mechanism, secret scan clean, 348/350 shared tests (2 fail on hard-coded `C:\x\` paths). Later same day: black dialogs/text boxes + light-theme buttons/text-box headers fixed, theme-radio save bug fixed, Evening review seen, Reports week checked vs SQL. Still code-inspection only: typed Settings fields, in-app API-key save, start-at-login. Decision done: data copied + app installed (user, 2026-11-25). Acceptance + results: `context/acceptance/2026-11-25-mac-version.md`. 2026-11-26 (committed 6e989bf, pushed; installed in /Applications): user chose Mint + Muted blue (light and dark); applied in `Platform/ThemeSync.cs` (two palettes, Settings > Colour theme, file `data/mac_colour_theme.txt`) plus the status-text rule (only figure+status word coloured; `Ui.StatusRuns`). Seen in all 4 combos on a scratch copy. Fonts Space Grotesk / Plus Jakarta Sans NOT bundled (undecided). Acceptance: `context/acceptance/2026-11-25-mac-themes-status-text.md`. 2026-11-29: app names, screen lock, quit/log-out, neutral overdue titles, dark rose "late" -- committed 3f20d41, pushed, installed in /Applications and running (open checks: item 0n; acceptance `context/acceptance/2026-11-29-mac-names-lock-quit-colours.md`).
+
+**2026-11-05 (later, built, not yet pushed/rebuilt live):** saved learned rules act at once (no 10/22-example bar), also after hours for on-plan work; (superseded 2026-11-12: Activity keywords removed, see 0k). Suite 287/287. Acceptance: `context/acceptance/2026-11-05-rules-act-at-once.md`.
+
+Data formats and reference: `context/domain.md` — "Plan JSON format", "Database schema", "config.json
+key fields".
+
+### 3. Where everything lives
+
+Directory map: `context/domain.md` — "App architecture". Quick orientation: `CONTEXT.md` (this
+file) · `CLAUDE.md` how to work here · `DECISIONS.md` business rules + standing lessons ·
+`context/` domain reference + session/todo history, never compacted · `config.json` shared
+settings (no secrets) · `plans/{active,queued,archive}/` · `data/progress.db` the live SQLite DB ·
+`release/` Inno Setup pipeline · `regular/winui/Planillium.App/` the WinUI 3 / .NET 8 source.
+**Layout (restructured 2026-10-11):** project root holds shared things (`data/`, `config.json`,
+`plans/`, `release/`, `media/`, `context/`, docs); `regular/` is the regular-workflow build
+(`winui/`, `pilot-specs/`); `archive/agentic-2026-11-04/` holds the retired agentic twin (`winui-agentic/`, history only).
+
+### 4. Section index
+
+- `DECISIONS.md` — the 14 numbered business rules with full rationale (working hours as the diary
+  window · plan-day arithmetic · overdue accrual · the one-task-per-day steady state and why
+  Reschedule/Day-off and Move-to-today deliberately differ · archiving · the score floor and
+  bonuses · day-off scoring · queued plan ideas · `DriftDays` · the progress-based "Day X of Y"
+  counter · the lost/gained-earnings counter's daily-rate/backdated-start/non-retroactive-sign
+  rules) plus **Standing lessons** (verification discipline, safety around real data including
+  the scratch-`MENTOR_ROOT` technique, WinUI layout traps, prompt/timer/state rules, design
+  lessons, agentic-pilot isolation) — read the relevant rule before changing anything it governs;
+  several record a decision
+  the user made after Claude argued the opposite. Includes the 2026-09-24 rule that a
+  regular-workflow build must write its own Dashboard row on close-out, not leave it to the
+  agentic side or a later recall pass.
+- **A reported sidebar-balance swing is very often not a scoring bug.** Two standing causes to
+  check first: `EnsureScoreCaughtUp` can post a large one-shot bulk credit for backlogged
+  `daily_score` days at any startup (`DECISIONS.md` rule 9a); the chip is a plain `SUM(delta)` and
+  reads negative during a heavy `replan_overdue`/`overdue_accrual` stretch, which a quick glance
+  can easily misread with the minus sign dropped (2026-09-16 session, `context/todos.md`).
+- `context/domain.md` — architecture/schema reference, headers by subject: display name and
+  internal rename history · app architecture (+ directory map) · tech stack · Plan JSON format ·
+  database schema · config.json key fields.
+- `context/todos.md` — resolved work only. Done: pre-WinUI Python era (retired) · the full session
+  log, 07-07 through 09-04, dated · resolved-and-closed one-line pointers. Decided not to
+  do/settled without action: the 42 overlapping `time_diary` pairs · `ActivateQueuedPlan`'s
+  non-atomic write · the memory footprint.
+
+### 5. Rules that are not negotiable
+
+- **`data/progress.db` is the user's real, live data — not a fixture.** Any direct write to it
+  outside the app's own code requires the user's explicit confirmation **naming the specific table
+  and change** before running it — the harness's auto-mode classifier enforces this and rejects a
+  vague "yes, go ahead." Never simulate clicks/keystrokes that would mutate real plan/score data;
+  verify that logic by code inspection plus a clean build instead. Full detail (including the
+  scratch-`MENTOR_ROOT` technique for exercising the UI safely): `DECISIONS.md` — Standing lessons,
+  "Safety around real data".
+- **The repo is public** (`devbaghda/planillium`, flipped 2026-07-21). Never add secrets or
+  personal data — there is a live public-exposure risk if something slips through. `.gitignore`
+  excludes `data/`, `config.json`, and `plans/active/*.json`.
+- **Check every sibling** before calling a fix complete — grep for the shape, not just the
+  reported call site. Origin story and what it produced as a global rule: `CLAUDE.md` →
+  "Regression-prevention lesson".
+- **Solo flow since 2026-11-04** (was: two parallel workflows with separate documents, 2026-10-01 to 2026-11-04; the agentic twin is archived in `archive/agentic-2026-11-04/`). Method now: `~/.claude/reference/feature-workflow.md`. Old text follows as history: every feature
+  ran both the regular build (this folder's docs) and the agentic pipeline (`agentic/winui-agentic/`, with
+  its own `CONTEXT.md`/`DECISIONS.md`/`context/`). Method, rules and metrics:
+  `~/.claude/reference/feature-workflow.md`. Never write one side's implementation notes into the
+  other's docs; user decisions are recorded into each side's docs individually by the orchestrator.
+  *(Supersedes the 2026-09-22 "pilot write-ups never go in CONTEXT.md" rule: the leak it guarded
+  against is now impossible because the agentic side no longer reads this file.)*
+- **One pair of working hours governs both the off-plan nag and the diary tracking window** —
+  merging a second `diary_hours` block back into one was a deliberate 2026-08-04 simplification;
+  a `diary_hours` block in an existing config.json is now inert.
+- **One task per day is the steady state, but Reschedule/Day-off and Move-to-today deliberately
+  shift differently** — the former is "insert, don't overlap," the latter transiently doubles up
+  on purpose. Both now gap-close (2026-08-05), with one exception: an overdue task's own past day
+  is never compacted.
+- **"Day X of Y" is a progress counter, not a calendar counter** (`Plan.ProgressDay`) — display
+  only; every scheduling/overdue/scoring decision uses the separate calendar-pure `Plan.PlanDay`.
+- **`dotnet test -c Release` was silently hitting the real DB** (2026-08-13) — 154 bad rows
+  deleted after backup+confirmation; fixed via a `PLANILLIUM_TESTS` define, not a `#if DEBUG` gate
+  (those compile out under Release).
+- **A settings page split across independent sections must save each section on its own success**
+  — one invalid reminder field used to silently discard an already-valid working-hours edit.
+
+
+## 2026-11-30 — Mac: Today and Schedule on one page (0q)
+
+- Built after the user chose "A, no Reschedule, build it": band and scroll box per plan (`UI/Pages/OnePage.cs`);
+  Today rows flat with controls at the right; TickTick a folded band; Schedule days drawn lazily in a StackPanel.
+- Fixed on the way: 14 px jumps scrolling up; notes indented; Reports diary rows out of order/repeated (also in
+  the last commit).
+- Headless: 136 checks pass; TickTick account states untestable. Built to `dist/`; installed on "install it and open" (17:01); committed on "done , commit" with the day's other Mac work.

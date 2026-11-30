@@ -141,22 +141,22 @@ public static class IdleReturnDialog
         singleRoot.Children.Add(chipRows);
         singleRoot.Children.Add(input);
 
-        var catBox = new ComboBox { Header = "Category", HorizontalAlignment = HorizontalAlignment.Stretch };
+        var catBox = new ComboBox { HorizontalAlignment = HorizontalAlignment.Stretch };
         foreach (var (label, value) in DiaryCategory.EditableOptions)
             catBox.Items.Add(new ComboBoxItem { Content = label, Tag = value });
         catBox.SelectedIndex = Array.FindIndex(DiaryCategory.EditableOptions, c => c.Value == DiaryCategory.Idle);
 
         // A second, independent axis (2026-08-06 elsewhere in this app) — "(none)" first
         // since most idle answers won't carry one, same convention EditDiaryEntryDialog uses.
-        var tagBox = new ComboBox { Header = "Tag (optional)", HorizontalAlignment = HorizontalAlignment.Stretch };
+        var tagBox = new ComboBox { HorizontalAlignment = HorizontalAlignment.Stretch };
         tagBox.Items.Add(new ComboBoxItem { Content = "(none)", Tag = null });
         foreach (var (label, value) in DiaryTag.Options)
             tagBox.Items.Add(new ComboBoxItem { Content = label, Tag = value });
         tagBox.SelectedIndex = 0;
 
         var catTagRow = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 12 };
-        catTagRow.Children.Add(catBox);
-        catTagRow.Children.Add(tagBox);
+        catTagRow.Children.Add(Ui.Labelled("Category", catBox));
+        catTagRow.Children.Add(Ui.Labelled("Tag (optional)", tagBox));
         singleRoot.Children.Add(catTagRow);
 
         // Category starts as ClassifyIdleText's guess and keeps re-guessing as the text

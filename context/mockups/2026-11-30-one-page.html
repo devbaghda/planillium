@@ -1,0 +1,239 @@
+<title>Planillium One-Page Mockup</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: control strip, then one Mac window drawn at true size and scaled to fit; fit readout below. */
+:root{
+  --page:#eef0f3;--ground:#f3f3f3;--side:#ebebeb;--card:#fbfbfb;--inner:#ffffff;--line:#dedee0;
+  --fg:#1b1b1b;--fg2:#5c5c60;--fg3:#77777c;--accent:#005fb8;--onaccent:#ffffff;--late:#c42b1c;
+  --subtle:#e6e6e9;--warnbg:#fff4ce;--thumb:#b9b9bf;
+  --font:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --page:#141416;--ground:#202020;--side:#1b1b1b;--card:#272727;--inner:#2e2e2e;--line:#3a3a3c;
+  --fg:#f2f2f2;--fg2:#c4c4c8;--fg3:#97979d;--accent:#60cdff;--onaccent:#06222f;--late:#f58ca6;
+  --subtle:#353537;--warnbg:#433519;--thumb:#55555a;color-scheme:dark}}
+:root[data-theme="dark"]{
+  --page:#141416;--ground:#202020;--side:#1b1b1b;--card:#272727;--inner:#2e2e2e;--line:#3a3a3c;
+  --fg:#f2f2f2;--fg2:#c4c4c8;--fg3:#97979d;--accent:#60cdff;--onaccent:#06222f;--late:#f58ca6;
+  --subtle:#353537;--warnbg:#433519;--thumb:#55555a;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--page);color:var(--fg);font:14px/1.4 var(--font)}
+.wrap{max-width:1132px;margin:0 auto;padding-block:20px 32px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1{font-size:20px;margin:0 0 4px;text-wrap:balance}
+.intro{margin:0 0 14px;color:var(--fg2);max-width:68ch}
+.controls{display:flex;flex-wrap:wrap;gap:12px 28px;margin-bottom:12px}
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.ctl>span{color:var(--fg2);font-size:13px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--card)}
+.seg button{border:0;background:transparent;color:var(--fg);font:13px var(--font);padding:7px 12px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--onaccent);font-weight:600}
+button:focus-visible,input:focus-visible,.box:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.stage{position:relative;overflow:hidden}
+.win{width:1100px;transform-origin:0 0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--ground)}
+.titlebar{height:28px;display:flex;align-items:center;gap:8px;padding:0 12px;background:var(--side);border-bottom:1px solid var(--line)}
+.titlebar i{width:12px;height:12px;border-radius:50%;background:var(--thumb)}
+.titlebar b{flex:1;text-align:center;font-size:12px;color:var(--fg2);margin-right:52px}
+.body{display:flex}
+.side{width:248px;flex:none;background:var(--side);padding:12px;display:flex;flex-direction:column;gap:2px;overflow:hidden}
+.brand{font-size:18px;font-weight:600;padding:2px 8px 12px}
+.nav{display:flex;justify-content:space-between;align-items:center;border:0;background:transparent;color:var(--fg);font:14px var(--font);text-align:left;padding:8px 12px;border-radius:6px;cursor:pointer}
+.nav[aria-current="page"]{background:var(--subtle);font-weight:600}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--late)}
+.foot{margin-top:auto;display:flex;flex-direction:column;gap:8px}
+.chip{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 12px}
+.chip small{display:block;font-size:10px;font-weight:600;color:var(--fg3);letter-spacing:.05em}
+.chip strong{font-size:17px;font-variant-numeric:tabular-nums}
+.foot .l{color:var(--accent);font-size:12px;padding-left:4px}
+.page{flex:1;min-width:0;overflow-y:auto;position:relative}
+.col{padding:12px 28px;max-width:860px;margin:0 auto}
+.head{display:flex;align-items:baseline;gap:12px;height:40px}
+.head h2{font-size:26px;margin:0;font-weight:600}
+.head .sub{color:var(--fg2);flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.btn{border:1px solid var(--line);background:var(--inner);color:var(--fg);border-radius:6px;font:13px var(--font);padding:5px 12px;white-space:nowrap;align-self:center}
+.warn{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--warnbg);border:1px solid var(--line);border-radius:8px;padding:6px 8px 6px 14px;margin-top:6px;height:42px}
+.band{margin-top:8px}
+.bh{display:flex;align-items:center;gap:8px;width:100%;height:30px;border:0;background:transparent;color:var(--fg);font:600 16px var(--font);padding:0 2px;cursor:pointer;text-align:left}
+.bh .chev{width:14px;color:var(--fg2);font-size:11px}
+.bh .nm{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bh .meta{font-weight:400;font-size:12px;color:var(--fg3);font-variant-numeric:tabular-nums}
+.bh .meta b{color:var(--late);font-weight:600}
+.box{background:var(--card);border:1px solid var(--line);border-radius:8px;overflow-y:auto;position:relative}
+.box::-webkit-scrollbar,.page::-webkit-scrollbar{width:8px}
+.box::-webkit-scrollbar-thumb,.page::-webkit-scrollbar-thumb{background:var(--thumb);border-radius:4px}
+.inner{padding:2px 0}
+.grp{font-size:11px;font-weight:600;letter-spacing:.06em;color:var(--fg3);padding:7px 14px 2px}
+.grp.late{color:var(--late)}
+.row{display:flex;gap:10px;align-items:flex-start;padding:6px 14px}
+.row+.row{border-top:1px solid var(--line)}
+.row input{width:17px;height:17px;margin:1px 0 0;accent-color:var(--accent);flex:none}
+.t{flex:1;min-width:0}
+.t .n{font-weight:600}
+.row.done .n{font-weight:400;color:var(--fg3);text-decoration:line-through}
+.t .c{font-size:12px;color:var(--fg3)}
+.t .c em{font-style:normal;color:var(--late)}
+.acts{display:flex;gap:12px;align-items:center;font-size:12px;color:var(--accent);white-space:nowrap;padding-top:1px}
+.acts .dur{color:var(--fg3)}
+.acts .go{border:1px solid var(--line);background:var(--inner);color:var(--fg);border-radius:6px;padding:2px 10px}
+.day{margin:8px;border:1px solid var(--line);background:var(--inner);border-radius:8px}
+.day.today{border-color:var(--accent)}
+.dh{display:flex;align-items:center;gap:10px;padding:8px 14px 2px}
+.dh b{font-weight:600}.dh .d{font-size:12px;color:var(--fg3)}
+.dh .tag{font-size:11px;font-weight:600;border-radius:6px;padding:1px 8px;background:var(--subtle);color:var(--fg2)}
+.dh .tag.a{background:var(--accent);color:var(--onaccent)}
+.dh .off{margin-left:auto;color:var(--accent);font-size:12px}
+.empty{color:var(--fg3);font-size:12px;padding:6px 14px 10px}
+.blank{display:grid;place-content:center;height:100%;color:var(--fg2);text-align:center;padding:24px}
+.readout{margin-top:12px;display:flex;flex-wrap:wrap;gap:8px 20px;font-size:13px;color:var(--fg2);font-variant-numeric:tabular-nums}
+.readout b{color:var(--fg)}
+.notes{margin:20px 0 0;padding-left:18px;color:var(--fg2);max-width:72ch;display:grid;gap:6px}
+</style>
+<div class="wrap">
+  <h1>Planillium: Today and Schedule on one screen</h1>
+  <p class="intro">Draft for review. Plans and tasks are made-up examples. The app is not changed yet. Click plan names to fold them, scroll inside each box, and switch pages in the sidebar.</p>
+  <div class="controls">
+    <div class="ctl"><span>Window height</span><div class="seg" id="heights">
+      <button data-h="600">Smallest (600)</button><button data-h="800">Medium (800)</button><button data-h="1000">Tall (1000)</button></div></div>
+    <div class="ctl" id="modeCtl"><span>Today boxes show</span><div class="seg" id="modes">
+      <button data-m="today">A. Today's list</button><button data-m="all">B. All days, like Schedule</button></div></div>
+  </div>
+  <div class="stage" id="stage"><div class="win" id="win">
+    <div class="titlebar"><i></i><i></i><i></i><b>Planillium</b></div>
+    <div class="body" id="body">
+      <nav class="side" id="side"></nav>
+      <main class="page" id="page"></main>
+    </div>
+  </div></div>
+  <div class="readout" id="readout" aria-live="polite"></div>
+  <ul class="notes">
+    <li>The three boxes share the window height. A short list takes only what it needs and gives the rest to the others.</li>
+    <li>Folding a plan gives its space to the open ones.</li>
+    <li>A box never gets smaller than 96 points. Below that, the whole page scrolls.</li>
+    <li>On task rows, duration, note and Details move to the right edge. This keeps each task to two lines.</li>
+    <li>TickTick becomes one foldable line under the plans, closed at start.</li>
+  </ul>
+</div>
+<script>
+(function(){
+const PLANS=[
+ {id:'a',name:'Dutch language A2',day:12,total:60,
+  tasks:[[10,'Flashcards: food and shopping',20,0,'Short daily reps beat one long session.'],[11,'Listening: two short news clips',25,1],
+   [12,'Grammar: separable verbs',45,0,'Make your own example for each verb.'],[12,'Speak aloud: order at a café',15,1],[12,'Write five sentences about your day',20,0]],
+  next:['Read one short article','Flashcards: travel','Dictation practice','Grammar: word order','Watch a clip with subtitles','Role-play: at the station','Review the week']},
+ {id:'b',name:'Fitness base',day:34,total:90,
+  tasks:[[34,'Easy run, 30 minutes',30,1],[34,'Mobility routine',15,0]],
+  next:['Strength circuit A','Long walk','Interval session','Strength circuit B','Rest and stretch','Easy run, 35 minutes','Core routine']},
+ {id:'c',name:'Portfolio website',day:5,total:21,
+  tasks:[[4,'Collect screenshots',30,1],[5,'Draft the About page',60,0,'One page, plain words.'],[5,'Pick three projects to show',30,0]],
+  next:['Write project one','Write project two','Write project three','Choose a layout','Build the home page','Proofread','Publish a preview']}
+];
+PLANS.forEach(p=>{p.tasks=p.tasks.map(a=>({day:a[0],title:a[1],min:a[2],done:!!a[3],mentor:a[4]}));
+  p.next.forEach((n,i)=>p.tasks.push({day:p.day+1+i,title:n,min:[30,20,40][i%3],done:false}));});
+const TICK=[['Book dentist appointment','Personal'],['Pay phone bill','Home'],['Reply to the landlord','Home'],['Return library book','Personal']];
+const MIN=96;
+const st={page:'today',h:800,mode:'today',closed:{today:{tick:true},schedule:{}}};
+const $=id=>document.getElementById(id);
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const dateFor=(p,d)=>{const x=new Date(2026,10,30+d-p.day);return ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][x.getDay()]+', '+x.getDate()+' '+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][x.getMonth()]};
+const overdue=p=>p.tasks.filter(t=>t.day<p.day&&!t.done);
+const todays=p=>p.tasks.filter(t=>t.day===p.day);
+
+function row(p,t,kind){
+  const k=p.tasks.indexOf(t), late=!t.done&&t.day<p.day?p.day-t.day:0;
+  const cap=[]; if(kind==='sched'&&t.min)cap.push(t.min+' min');
+  if(late)cap.push('<em>'+late+' day'+(late>1?'s':'')+' late</em> — from day '+t.day);
+  if(t.mentor&&kind!=='sched')cap.push('💡 '+esc(t.mentor));
+  let acts='';
+  if(kind==='sched'){ if(!t.done){ if(t.day>p.day)acts+='<span>Move to today</span>'; acts+='<span>Reschedule…</span>'; } }
+  else if(!t.done&&t.min) acts+='<span class="dur">'+t.min+'m</span>';
+  acts+= kind==='ahead' ? '<span class="go">Start now</span>' : '<span>+ Note</span><span>Details</span>';
+  const check= kind==='ahead' ? '' : '<input type="checkbox" id="'+p.id+k+'" data-p="'+p.id+'" data-k="'+k+'" aria-label="'+esc(t.title)+'"'+(t.done?' checked':'')+'>';
+  return '<div class="row'+(t.done?' done':'')+'">'+check+'<div class="t"><div class="n">'+esc(t.title)+'</div>'+(cap.length?'<div class="c">'+cap.join(' · ')+'</div>':'')+'</div><div class="acts">'+acts+'</div></div>';
+}
+function todayList(p){
+  const o=overdue(p), t=todays(p), done=t.filter(x=>x.done).length; let h='';
+  if(o.length)h+='<div class="grp late">OVERDUE · '+o.length+'</div>'+o.map(x=>row(p,x,'today')).join('');
+  if(t.length)h+='<div class="grp">TODAY · '+done+' OF '+t.length+' DONE</div>'+t.map(x=>row(p,x,'today')).join('');
+  else h+='<div class="empty">No tasks scheduled for today.</div>';
+  const tm=p.tasks.filter(x=>x.day===p.day+1&&!x.done);
+  if(!o.length&&!(t.length&&!done)&&tm.length)
+    h+='<div class="grp">'+(done===t.length?'GET A HEAD START ON TOMORROW?':'ALSO ON DECK FOR TOMORROW')+'</div>'+tm.map(x=>row(p,x,'ahead')).join('');
+  return h;
+}
+function allDays(p){
+  let h=''; const last=p.day+p.next.length;
+  for(let d=1;d<=last;d++){
+    const t=p.tasks.filter(x=>x.day===d); if(d<p.day&&!t.length)continue;
+    const o=t.filter(x=>d<p.day&&!x.done).length;
+    h+='<div class="day'+(d===p.day?' today':'')+'"'+(d===p.day?' data-today':'')+'><div class="dh"><b>Day '+d+'</b><span class="d">'+dateFor(p,d)+'</span>'+(d===p.day?'<span class="tag a">Today</span>':'')+(o?'<span class="tag">'+o+' overdue</span>':'')+(d>=p.day?'<span class="off">Day off</span>':'')+'</div>'+(t.length?t.map(x=>row(p,x,'sched')).join(''):'<div class="empty">No tasks</div>')+'</div>';
+  }
+  return h;
+}
+function band(id,name,meta,content){
+  const shut=!!st.closed[st.page][id];
+  return '<section class="band"><button class="bh" data-fold="'+id+'" aria-expanded="'+!shut+'"><span class="chev">'+(shut?'▶':'▼')+'</span><span class="nm">'+name+'</span><span class="meta">'+meta+'</span></button>'+(shut?'':'<div class="box" tabindex="0" data-id="'+id+'"><div class="inner">'+content+'</div></div>')+'</section>';
+}
+function side(){
+  const any=PLANS.some(p=>overdue(p).length);
+  $('side').innerHTML='<div class="brand">Planillium</div>'+[['today','Today'],['schedule','Schedule'],['reports','Reports'],['plans','Plans']].map(n=>'<button class="nav" data-nav="'+n[0]+'"'+(st.page===n[0]?' aria-current="page"':'')+'><span>'+n[1]+'</span>'+(n[0]==='today'&&any?'<span class="dot" title="Overdue tasks"></span>':'')+'</button>').join('')+
+  '<div class="foot"><div class="chip"><small>BALANCE</small><strong>120</strong> pts</div><div class="chip"><small>FINAL BALANCE</small><strong>€ 0</strong></div><span class="l">Buy entertainment time</span><span class="l">Log spend (no regrets)</span><span class="l">Settings</span></div>';
+}
+function render(){
+  const page=$('page'), keep={}; page.querySelectorAll('.box').forEach(b=>keep[st.page+st.mode+b.dataset.id]=b.scrollTop);
+  side(); $('body').style.height=st.h+'px';
+  document.querySelectorAll('#heights button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.h===st.h));
+  document.querySelectorAll('#modes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===st.mode));
+  $('modeCtl').style.visibility=st.page==='today'?'visible':'hidden';
+  if(st.page==='reports'||st.page==='plans'){page.innerHTML='<div class="blank"><div><b>'+(st.page==='plans'?'Plans':'Reports')+'</b><br>This page stays as it is today.</div></div>';$('readout').innerHTML='';return;}
+  const isToday=st.page==='today'; let h='<div class="col" id="col">';
+  if(isToday){
+    const n=PLANS.reduce((s,p)=>s+overdue(p).length,0);
+    h+='<div class="head"><h2>Today</h2><span class="sub">Monday, 30 November 2026</span><span class="btn">Evening review</span></div>';
+    if(n)h+='<div class="warn"><span>'+n+' overdue task'+(n>1?'s are':' is')+' costing you points daily.</span><span class="btn">Replan all overdue…</span></div>';
+    PLANS.forEach(p=>{const o=overdue(p).length,t=todays(p),d=t.filter(x=>x.done).length;
+      h+=band(p.id,p.name+' · Day '+p.day+' of '+p.total,(o?'<b>'+o+' overdue</b> · ':'')+d+' of '+t.length+' done today',st.mode==='all'?allDays(p):todayList(p));});
+    h+=band('tick','My Tasks · TickTick',TICK.length+' tasks',TICK.map(x=>'<div class="row"><input type="checkbox" aria-label="'+x[0]+'" id="tk'+x[0].length+x[0][0]+'"><div class="t">'+x[0]+'</div><div class="acts"><span class="dur">'+x[1]+'</span></div></div>').join(''));
+  }else{
+    h+='<div class="head"><h2>Schedule</h2><span class="sub">Move tasks, take days off — the plan flexes, the goal doesn\'t.</span></div>';
+    PLANS.forEach(p=>h+=band(p.id,p.name+' — day '+p.day+' of '+p.total,'',allDays(p)));
+  }
+  page.innerHTML=h+'</div>'; page.scrollTop=0;
+  fit(keep);
+}
+function fit(keep){
+  const page=$('page'), boxes=[...page.querySelectorAll('.box')];
+  boxes.forEach(b=>b.style.height='0px');
+  let room=st.h-$('col').offsetHeight;
+  let open=boxes.map(b=>({b,need:b.firstChild.offsetHeight+2}));
+  for(;;){
+    const share=Math.floor(room/(open.length||1));
+    const small=open.filter(o=>o.need<=Math.max(share,MIN));
+    if(!small.length){open.forEach(o=>o.b.style.height=Math.max(share,MIN)+'px');break;}
+    small.forEach(o=>{o.b.style.height=o.need+'px';room-=o.need;});
+    open=open.filter(o=>!small.includes(o));
+    if(!open.length)break;
+  }
+  let seen=0,all=0;
+  boxes.forEach(b=>{
+    const key=st.page+st.mode+b.dataset.id, t=b.querySelector('[data-today]');
+    b.scrollTop= key in keep ? keep[key] : (t ? t.offsetTop-6 : 0);
+    if(b.dataset.id==='tick')return;
+    b.querySelectorAll('.row').forEach(r=>{let y=0,e=r;while(e&&e!==b){y+=e.offsetTop;e=e.offsetParent;}
+      all++; if(y>=b.scrollTop-2&&y+r.offsetHeight<=b.scrollTop+b.clientHeight+2)seen++;});
+  });
+  const over=page.scrollHeight-page.clientHeight;
+  $('readout').innerHTML='<span>Whole page: <b>'+(over>1?'scrolls a further '+over+' points':'fits the window')+'</b></span><span>Box heights: <b>'+(boxes.filter(b=>b.dataset.id!=='tick').map(b=>b.offsetHeight).join(' / ')||'all folded')+'</b></span><span>Task rows visible before scrolling a box: <b>'+seen+' of '+all+'</b></span>';
+}
+function scale(){const s=Math.min(1,$('stage').clientWidth/1100);$('win').style.transform='scale('+s+')';$('stage').style.height=($('win').offsetHeight*s)+'px';}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b)return; const d=b.dataset;
+  if(d.h)st.h=+d.h; else if(d.m)st.mode=d.m; else if(d.nav)st.page=d.nav;
+  else if(d.fold)st.closed[st.page][d.fold]=!st.closed[st.page][d.fold]; else return;
+  render(); scale();
+  if(d.fold){const x=document.querySelector('[data-fold="'+d.fold+'"]');x&&x.focus({preventScroll:true});}
+});
+document.addEventListener('change',e=>{const d=e.target.dataset;if(!d.p)return;PLANS.find(p=>p.id===d.p).tasks[+d.k].done=e.target.checked;render();});
+addEventListener('resize',scale);
+render();scale();
+if(document.fonts)document.fonts.ready.then(()=>{render();scale();});
+})();
+</script>

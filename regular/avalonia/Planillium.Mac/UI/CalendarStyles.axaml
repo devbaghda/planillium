@@ -1,0 +1,75 @@
+<!-- Compact date-picker calendar. Fluent's own is 296 x 332 with 20-pt numbers in 40-pt cells and grey blocks;
+     this is the date box's 14-pt text in 34 x 32 cells, opening flush with the left edge of the date box. -->
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- One flat surface: in dark, Fluent paints the frame black and the days dark grey. -->
+    <Styles.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.ThemeDictionaries>
+                <ResourceDictionary x:Key="Light">
+                    <SolidColorBrush x:Key="PlanilliumCalendarBackground" Color="#FFFFFF" />
+                </ResourceDictionary>
+                <ResourceDictionary x:Key="Dark">
+                    <SolidColorBrush x:Key="PlanilliumCalendarBackground" Color="#1F1F1F" />
+                </ResourceDictionary>
+            </ResourceDictionary.ThemeDictionaries>
+        </ResourceDictionary>
+    </Styles.Resources>
+    <Style Selector="Calendar">
+        <Setter Property="Background" Value="{DynamicResource PlanilliumCalendarBackground}" />
+    </Style>
+
+    <Style Selector="CalendarDatePicker /template/ Popup#PART_Popup">
+        <Setter Property="Placement" Value="BottomEdgeAlignedLeft" />
+    </Style>
+
+    <!-- The frame's own minimum sizes are set in UI/CalendarSizing.cs. -->
+    <Style Selector="CalendarItem /template/ Grid#PART_MonthView">
+        <Setter Property="Margin" Value="3,0,3,3" />
+    </Style>
+    <Style Selector="CalendarItem /template/ Grid#PART_YearView">
+        <Setter Property="Margin" Value="3,0,3,3" />
+    </Style>
+    <!-- Header: month title and the two arrows. -->
+    <Style Selector="CalendarItem /template/ Button#PART_HeaderButton">
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="Height" Value="34" />
+    </Style>
+    <Style Selector="CalendarItem /template/ Button#PART_PreviousButton">
+        <Setter Property="Height" Value="34" />
+        <Setter Property="Width" Value="34" />
+    </Style>
+    <Style Selector="CalendarItem /template/ Button#PART_NextButton">
+        <Setter Property="Height" Value="34" />
+        <Setter Property="Width" Value="34" />
+    </Style>
+    <Style Selector="CalendarItem /template/ Button#PART_PreviousButton Path">
+        <Setter Property="Width" Value="12" />
+        <Setter Property="Height" Value="6" />
+        <Setter Property="Stretch" Value="Uniform" />
+    </Style>
+    <Style Selector="CalendarItem /template/ Button#PART_NextButton Path">
+        <Setter Property="Width" Value="12" />
+        <Setter Property="Height" Value="6" />
+        <Setter Property="Stretch" Value="Uniform" />
+    </Style>
+
+    <Style Selector="CalendarDayButton">
+        <Setter Property="MinWidth" Value="32" />
+        <Setter Property="MinHeight" Value="30" />
+        <Setter Property="FontSize" Value="14" />
+    </Style>
+    <!-- Days of the neighbouring months: dim numbers, no block behind them. -->
+    <Style Selector="CalendarDayButton:inactive /template/ Border#Root">
+        <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="CalendarDayButton:inactive /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Opacity" Value="0.4" />
+    </Style>
+    <!-- Month and year cells (4 x 3). -->
+    <Style Selector="CalendarButton">
+        <Setter Property="MinWidth" Value="56" />
+        <Setter Property="MinHeight" Value="64" />
+        <Setter Property="FontSize" Value="14" />
+    </Style>
+</Styles>

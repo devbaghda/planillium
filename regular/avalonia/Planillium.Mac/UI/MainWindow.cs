@@ -64,7 +64,15 @@ public sealed partial class MainWindow : Window
         InitTray();
         StartLockWatcher();
 
-        Opened += (_, _) => _ = InitTrackingAsync();
+        // Avalonia raises Opened on every Show(), so also on each reopen from the menu bar. Tracking starts
+        // once: a second tracker writes every diary row again.
+        var trackingInitialised = false;
+        Opened += (_, _) =>
+        {
+            if (trackingInitialised) return;
+            trackingInitialised = true;
+            _ = InitTrackingAsync();
+        };
         Opened += (_, _) => SetOpacityPercent(StateService.Load().Opacity);
         Activated += (_, _) => CheckPendingNotifications();
         Closing += (_, e) =>

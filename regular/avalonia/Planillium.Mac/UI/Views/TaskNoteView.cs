@@ -11,6 +11,10 @@ namespace Planillium.App.Views;
 /// </summary>
 public static class TaskNoteView
 {
+    /// <summary>A note's two pieces: the "+ Note" / "Edit note" link, which the page puts at the row's right
+    /// edge, and the saved text with its editor, which goes under the task.</summary>
+    public sealed record Parts(Control Link, Control Body);
+
     // Incremented/decremented on the UI thread only (EnterEdit/ExitEdit both run there,
     // same as MainWindow's day-change watcher callback) — no locking needed. Lets
     // MainWindow's day-change watcher tell "a note is mid-edit right now" apart from
@@ -52,7 +56,7 @@ public static class TaskNoteView
     /// genuinely different save behavior. <paramref name="onError"/> lets
     /// the caller light up its own SaveErrorBar the same way a failed task
     /// completion already does.</summary>
-    public static FrameworkElement Build(string? initialNote, string planId, string taskText, string logTag,
+    public static Parts Build(string? initialNote, string planId, string taskText, string logTag,
         Action? onError = null) =>
         Build(initialNote, text =>
         {
@@ -84,7 +88,7 @@ public static class TaskNoteView
     /// still being typed survive a full page rebuild triggered by some unrelated action
     /// (see _openDrafts above). Null for any caller that doesn't need that (there are none
     /// today; the convenience overload above always supplies it).</param>
-    public static FrameworkElement Build(string? initialNote, Func<string, bool> onSave, string? taskLabel = null,
+    public static Parts Build(string? initialNote, Func<string, bool> onSave, string? taskLabel = null,
         (string PlanId, string TaskText)? draftKey = null)
     {
         var draftInit = "";
@@ -92,25 +96,24 @@ public static class TaskNoteView
 
         var root = new StackPanel { Spacing = 4 };
 
-        var display = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
         var noteText = new TextBlock
         {
             Text = initialNote ?? "",
             FontSize = 12,
             TextWrapping = TextWrapping.Wrap,
             MaxWidth = 420,
+            HorizontalAlignment = HorizontalAlignment.Left, // else a capped block sits in the middle of the row
             Foreground = Ui.Brush("TextFillColorSecondaryBrush"),
             IsVisible = !(string.IsNullOrEmpty(initialNote)),
         };
         var editLink = new HyperlinkButton
         {
-            Content = string.IsNullOrEmpty(initialNote) ? "+ Add note" : "Edit note",
+            Content = string.IsNullOrEmpty(initialNote) ? "+ Note" : "Edit note",
             FontSize = 12,
             Padding = new Thickness(0),
         };
-        display.Children.Add(noteText);
-        display.Children.Add(editLink);
-        root.Children.Add(display);
+        Ui.Name(editLink, $"Note: {taskLabel}");
+        root.Children.Add(noteText);
 
         var editBox = new TextBox
         {
@@ -120,7 +123,6 @@ public static class TaskNoteView
             AcceptsReturn = true,
             TextWrapping = TextWrapping.Wrap,
             MinHeight = 60,
-            MaxWidth = 420,
             FontSize = 12,
             PlaceholderText = "Your own note for this task…",
             IsVisible = false,
@@ -155,7 +157,8 @@ public static class TaskNoteView
         if (hasDraft)
         {
             _activeEditCount++;
-            display.IsVisible = false;
+            noteText.IsVisible = false;
+            editLink.IsVisible = false;
             editBox.IsVisible = true;
             editRow.IsVisible = true;
         }
@@ -163,7 +166,8 @@ public static class TaskNoteView
         void EnterEdit()
         {
             editBox.Text = noteText.Text;
-            display.IsVisible = false;
+            noteText.IsVisible = false;
+            editLink.IsVisible = false;
             editBox.IsVisible = true;
             editRow.IsVisible = true;
             editBox.Focus(FocusState.Programmatic);
@@ -175,7 +179,8 @@ public static class TaskNoteView
         {
             editBox.IsVisible = false;
             editRow.IsVisible = false;
-            display.IsVisible = true;
+            noteText.IsVisible = !string.IsNullOrEmpty(noteText.Text);
+            editLink.IsVisible = true;
             if (editActive) { editActive = false; _activeEditCount--; }
             if (draftKey is { } dk) _openDrafts.Remove(dk);
         }
@@ -193,11 +198,10 @@ public static class TaskNoteView
             var text = (editBox.Text ?? "").Trim();
             if (!onSave(text)) return;
             noteText.Text = text;
-            noteText.IsVisible = !(text.Length == 0);
-            editLink.Content = text.Length == 0 ? "+ Add note" : "Edit note";
+            editLink.Content = text.Length == 0 ? "+ Note" : "Edit note";
             ExitEdit();
         };
 
-        return root;
+        return new Parts(editLink, root);
     }
 }

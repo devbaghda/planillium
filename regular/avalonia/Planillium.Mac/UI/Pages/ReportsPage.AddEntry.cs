@@ -22,20 +22,20 @@ public sealed partial class ReportsPage
         panel.Children.Add(dateBox);
         panel.Children.Add(times);
 
-        var catBox = new ComboBox { Header = "Category", HorizontalAlignment = HorizontalAlignment.Stretch };
+        var catBox = new ComboBox { HorizontalAlignment = HorizontalAlignment.Stretch };
         foreach (var (label, value) in DiaryCategory.EditableOptions)
             catBox.Items.Add(new ComboBoxItem { Content = label, Tag = value });
         catBox.SelectedIndex = Array.FindIndex(DiaryCategory.EditableOptions, c => c.Value == DiaryCategory.OnPlan) is >= 0 and var ci ? ci : 0;
         AutomationProperties.SetAutomationId(catBox, "AddEntryCategory");
-        panel.Children.Add(catBox);
+        panel.Children.Add(Ui.Labelled("Category", catBox));
 
-        var tagBox = new ComboBox { Header = "Tag (optional)", HorizontalAlignment = HorizontalAlignment.Stretch };
+        var tagBox = new ComboBox { HorizontalAlignment = HorizontalAlignment.Stretch };
         tagBox.Items.Add(new ComboBoxItem { Content = "(none)", Tag = null });
         foreach (var (label, value) in DiaryTag.Options)
             tagBox.Items.Add(new ComboBoxItem { Content = label, Tag = value });
         tagBox.SelectedIndex = 0;
         AutomationProperties.SetAutomationId(tagBox, "AddEntryTag");
-        panel.Children.Add(tagBox);
+        panel.Children.Add(Ui.Labelled("Tag (optional)", tagBox));
 
         var noteBox = new TextBox { Header = "Note (optional)" };
         AutomationProperties.SetAutomationId(noteBox, "AddEntryNote");

@@ -88,6 +88,18 @@ public static class Ui
         Child = child,
     };
 
+    /// <summary>WinUI's Header on a date picker, drop-down or suggestion box: a caption above the control.
+    /// These have no Header here on purpose — a placeholder stand-in vanished as soon as the control held a
+    /// value, so the replan dialog listed bare dates with no task names (2026-11-30).</summary>
+    public static StackPanel Labelled(string label, Control box)
+    {
+        var p = new StackPanel { Spacing = 4 };
+        p.Children.Add(new TextBlock { Text = label, FontSize = 12, TextWrapping = TextWrapping.Wrap });
+        p.Children.Add(box);
+        Name(box, label);
+        return p;
+    }
+
     public static void Danger(Button b) { b.Background = Brush("SystemFillColorCriticalBrush"); b.Foreground = Brushes.White; }
     public static void Preview(Control c, EventHandler<KeyEventArgs> h) => c.AddHandler(InputElement.KeyDownEvent, h, Avalonia.Interactivity.RoutingStrategies.Tunnel);
     public static void SetTip(Control c, string? tip) => ToolTip.SetTip(c, tip);

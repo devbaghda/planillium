@@ -97,12 +97,6 @@ public sealed class PasswordBox : HTextBox
 public class HComboBox : Avalonia.Controls.ComboBox
 {
     protected override Type StyleKeyOverride => typeof(Avalonia.Controls.ComboBox);
-    private object? _header;
-    public object? Header
-    {
-        get => _header;
-        set { _header = value; if (PlaceholderText is null) PlaceholderText = value?.ToString(); Ui.SetTip(this, value?.ToString()); }
-    }
 }
 
 public sealed class DateChangedArgs(DateTimeOffset? newDate) { public DateTimeOffset? NewDate { get; } = newDate; }
@@ -111,7 +105,6 @@ public sealed class HDatePicker : Avalonia.Controls.CalendarDatePicker
 {
     protected override Type StyleKeyOverride => typeof(Avalonia.Controls.CalendarDatePicker);
     public HDatePicker() { SelectedDateFormat = CalendarDatePickerFormat.Custom; CustomDateFormatString = "dd.MM.yyyy"; }
-    public object? Header { get => null; set { if (Watermark is null) Watermark = value?.ToString(); Ui.SetTip(this, value?.ToString()); } }
     public string? PlaceholderText { get => Watermark; set => Watermark = value; }
     public DateTimeOffset? Date
     {
@@ -150,7 +143,6 @@ public sealed class FontIcon : HTextBlock
 public sealed class HAutoSuggestBox : Avalonia.Controls.AutoCompleteBox
 {
     protected override Type StyleKeyOverride => typeof(Avalonia.Controls.AutoCompleteBox);
-    public object? Header { get => null; set { if (Watermark is null) Watermark = value?.ToString(); Ui.SetTip(this, value?.ToString()); } }
     public string? PlaceholderText { get => Watermark; set => Watermark = value; }
 }
 

@@ -180,6 +180,75 @@
 
 ## 0o (2026-11-30) Mac: five user-reported faults
 Fixed and tested on scratch data (`context/acceptance/2026-11-29-mac-scroll-picker-pie-opacity.md`); committed and pushed.
-Owed: install into /Applications (`regular/avalonia/Planillium.Mac/tools/build-app.sh`, needs the user's yes); user to say if
-the Windows PC used another accent than standard blue. Seen, not requested: diary time text sits a little higher than
+Installed in /Applications 2026-11-30 11:54 (with the missing-captions fix, uncommitted). Open: user to confirm the bottom is
+now reachable; Accessibility permission is missing (log, also before this install: item 0n d); user to say if
+the Windows PC used another accent than standard blue.
+Later 30 Nov: stale Accessibility entry cleared; compact calendar built, install waiting on user (replan dialog open);
+screen-lock check (0n c) seen in the log. Seen, not requested: diary time text sits a little higher than
 the other columns on Mac; `PaidWork_Equals...(Week)` test fails only in the full run.
+13:34: `dist/` rebuilt with all calendar text at the date box's size; still not installed.
+13:36: installed and started (log shows permission missing, as expected before approval); switch clicked, macOS asked for Touch ID/password.
+
+## 0p (2026-11-30) Mac: doubled diary rows
+Fixed in code and `dist/` (`UI/MainWindow.cs`, `MainWindow.Tracker.cs`), not installed. Real log shows 4 doubled idle
+episodes on 30 Nov (09:41-11:41), ending with the 11:54 restart; other days not seen in the log pattern. Owed: install;
+duplicate `time_diary` rows (needs the user's confirmation naming table and change). Windows side not changed.
+15:09-15:10, user said "install" and "delete duplicate time_diary rows for 30 Nov": app quit; backup
+`data/backups/pre-dedup-2026-11-30.db` (checked, 54 rows); deleted `time_diary` ids 24949, 24952, 24954, 24956,
+24958, 24960, 24962, 24964, 24965 (54 -> 45 rows, no overlaps left; idle/neutral, untagged, no score or change-log
+link). Build installed, rollback `dist/Planillium-previous-1.2.0-1dc8879-calendar.zip`; Accessibility reset and switch
+clicked, waiting for Touch ID, then restart. This closes the "needs confirmation" duplicate item above.
+15:16: user approved; restarted; one "tracking started", no permission warning in 90 s. Read-only check of earlier
+days: Mac days (from 25 Nov) have overlaps only on 26 Nov: 24939 (13:38-15:09 neutral, doubles 24936+24937) and
+24940 (15:09-15:20 idle, copy of 24938); removing both takes the day from 698 to 597 min. Not deleted: awaiting
+confirmation. Overlaps on Windows-era days (Sept, 13-19 Nov) have another cause, not investigated.
+Same day, user confirmed "delete duplicate time_diary rows 24939 and 24940": deleted after backup
+`data/backups/pre-dedup-2026-11-26.db`; 26 Nov now 597 min, no overlaps since 25 Nov.
+
+## 0q (2026-11-30) Mac: Today and Schedule on one page
+User: "I want [Today] to be organized like the Schedule page, but both of the pages better be fitting in one page
+height if possible. Show me on a visual how it would look before touching the app". Plans page: no change. Mac only.
+Earlier answers: full-width bands; "All days, opens at today" (given when the question named the Plans page).
+Mockup: `context/mockups/2026-11-30-one-page.html` (fake data; placeholder design, no ui-ux-pro-max database match).
+Proposed: each plan a foldable band with its own scroll box; boxes share the window height, short lists give space
+away, minimum 96 then the page scrolls; Today rows move duration/note/Details to the right; TickTick a folded band.
+Feedback (30 Nov): "i like medium versions" (read as the mockup's Medium 800 height view; not yet confirmed, not a go).
+Answered (30 Nov): "A, no Reschedule, build it". **Built and tested 30 Nov**; installed and opened 17:01. User: "done , commit" (Accessibility granted); committed.
+Package: `regular/avalonia/Planillium.Mac/dist/Planillium.app`; rollback
+`dist/Planillium-previous-1.2.0-b129d18-doubletracker.zip`. Verdict: `context/acceptance/2026-11-30-mac-one-page.md`.
+Also fixed: lazy Schedule days jumped on upward scroll; notes indented; Reports diary rows out of order/repeated.
+Owed: the user's view in daily use; TickTick states with a real account.
+
+## Moved verbatim from CONTEXT.md section 7 (2026-11-30 compaction)
+
+### Index as it stood
+
+One line per item; full detail and history in `context/open-items.md` (grep the item number or date).
+
+- **0 (2026-10-01)** Eight-item batch (pie, diary filters, Top Distractions, away dialog) + payable tags / salary default — regular visuals OK'd, agentic pie legend was failing; payable-tags code was left uncommitted at the time.
+- **0a (2026-10-09)** Replace remaining tasks + Plans-card layout — built, QA'd, pushed 44f6f19; live checks owed in both apps.
+- **1 (2026-09-01)** `FlashContentRefresh` COMException on wake — caught, harmless; revisit if a visible glitch accompanies it.
+- **2 (2026-08-14)** An archived plan at 11/23 tasks turned up in active — cause unconfirmed; watch.
+- **3 (2026-08-13)** 08:00–11:28 diary gap on 08-13 — cause unconfirmed; revisit if it recurs.
+- **4 (2026-08-07)** `IdleReturnDialog` / `EditDiaryEntryDialog` fields not live-UIA-verified (code-inspection only by design).
+- **5 (2026-08-05)** Diary midnight rollover never observed.
+- **6 (standing)** Scoring Settings' 12 inputs checked present, values never edited live (by design).
+- **7 (2026-09-18)** Two-workflow pilot ENDED 2026-11-04: solo flow now (`~/.claude/reference/feature-workflow.md`); agentic twin archived. History: `context/open-items.md`, `context/todos.md`.
+- **0b (2026-10-13)** AI layer + replace-remaining v2 — built, QA'd, local commits; live checks done for regular, agentic Ask failed on the 8000-token cap (A1, open).
+- **0c (2026-10-21)** Vision: autonomous / self-learning Planillium — idea only; decisions (a)-(e) recorded in detail; still undecided: spending cap, push rule, backup/preview/undo for data changes.
+- **0d (2026-10-23)** User's request batches B1-B4 / A1-A5: superseded by group plan 0e (G1-G14, all built). Full text: `context/open-items.md` ("Moved verbatim ... 2026-11-04").
+- **0e (2026-10-27)** Group plan G1-G14: all built on the regular side; pushed to origin master fa70ec9 on 2026-11-04; Release exe rebuilt and relaunched 2026-11-04 (has G6-G14). **G9b and G9c built 2026-11-04** (items 0g, 0h), pushed f73d45b, live Release has them. Still open: what counts as an "app" (odd names like "74% complete"); click on page text loses the Tab position; salary box silently cuts to 9 digits. Full history: `context/open-items.md`.
+- **0f (2026-10-30)** G10-G14 done (regular G14 4429235, QA PASS WITH CAVEATS, 0 defects). Agentic G14 dropped with the archive. Rulings (missing MENTOR_ROOT refuses to start, Reports headers wrap, Enter saves and leaves in AI cap/Model) are built. Model rule: Sonnet for build/checks/QA, Opus only rare planning. Full text: `context/open-items.md`.
+- **0g (2026-11-04)** G9b learned combination rules BUILT (pushed f73d45b 2026-11-04; strict build 0/0, suite 268/268, UI acceptance PASS: `context/acceptance/2026-11-04-g9b-learned-rules.md` verdict). OWED to user: (1) F2b not achievable as written -- category `paid` is bought entertainment, not income, so after hours records only confident on-plan rules; say if income-after-hours is wanted (needs a tag-based rule design). (2) A rule acts alone only at >=10 examples AND Wilson lower bound >=85% (so >=22 perfect examples). (3) Choices made: no shared word = no proposal; the most specific matching rule governs even if it only suggests (falls back to keyword lists, not a weaker confident rule); counts table is exported/backed up and wiped by Clear actions; rules reload daily and on demand; Settings list sits in Activity keywords. Detail `context/todos.md` 2026-11-04 G9b.
+- **0k (2026-11-12)** BUILT locally, UNCOMMITTED, live Release rebuilt and running 2026-11-12: (1) after-hours fix, neutral+tag rules record paid work; (2) learned rules v3: OR words, one card per app, Add rule, comma words, junk words refused (DECISIONS 19 o-r); (3) app-only rules (empty words = every window of the app, act at once); (4) word forms: rule word matches title words starting with it, Russian/Armenian tolerate a 2-letter root change, English strict (19 s-u); (5) Activity keywords REMOVED: unmatched windows are neutral, old config `activity_rules` ignored; (6) 79 rules merged to 28 (backup data/backups/progress-2026-11-12-pre-rules-merge.db). Strict build 0, suite 345/345. Dead code left: DataChangeDoor.TeachKeywords + undo-forget. OWED: user decides commit/push. Detail `context/todos.md`.
+- **0l (2026-11-12) test-run incident, RESTORED, one OWED:** a `dotnet test` run wrote into the REAL data. Fixed: ModuleInitializer in `TestRootFixture.cs` + `DataSafetyTests` (DECISIONS lesson 2026-11-12), daily-tier backup retention (`DataChangeDoor.BackupsToPrune`). Restored with consent from `data/backup/progress-2026-09-29-pre-tzshift.db`: diary 29 Jun-29 Sep, `income_ledger` (299 real rows, unemployed; app re-posted to 11 Nov, total -30 428.71), learned rules rebuilt as 28. UNRECOVERABLE: diary 30 Sep-12 Nov, rules added/edited after the 28-rule merge, change history, real 2026-11-11 daily_score (now 0), the deleted older real backups. Built 2026-11-12: Settings > Learned rules > **Apply to history** (preview, backup, undoable; skips manual/idle/day-off rows) - user has NOT yet clicked it. Suite 349/349. Committed+pushed (19b2ac6). Sep-Nov RECONSTRUCTED from a 5 Nov Year-view screenshot (user-confirmed, tables time_diary/score_ledger/income_ledger): 48+ "restored info" diary rows (manual, tagged studioshoo for paid), ledger adjusted so monthly Balance and paid income match; NOT real activity; 6-11 Nov and Nov figures unrecoverable; Year view Jul/Aug score 322/186 vs 326/202 unexplained. Backups data\progress.pre-fill*.db. Lesson: Balance = ledger + task credit + paid work (tagged hours x EUR 10/h), Reports skips day-off dates. Detail `context/todos.md`.
+- **0j (2026-11-05/06)** Rules/Diary/Reports batch committed+pushed (3763353). Follow-up BUILT in live Release (pid at 2026-11-06), UNCOMMITTED: Reports tables fit (no sideways bar), Diary page column takes free width + minutes flush right, light theme first pass (white cards, grey-blue ground), sidebar label FINAL BALANCE. Screenshot-verified on scratch root. Not yet seen: rule Edit dialog, Month/Year tables, very wide/narrow windows, light theme off Reports. Detail `context/todos.md` 2026-11-06.
+- **0i (2026-11-05)** Light theme: first pass done 2026-11-06 (see 0j); more polish only if the user asks. Detail `context/open-items.md`.
+- **0h (2026-11-04)** G9c BUILT (pushed f73d45b 2026-11-04, Release exe rebuilt and relaunched with G9b+G9c; strict build 0/0, suite 284/284, UI PASS: `context/acceptance/2026-11-04-g9c-offhours-paid-and-manual-rows.md` verdict). (1) Rules can carry a tag (e.g. Studioshoo); after hours a confident on-plan tag rule records the row WITH its tag, so it counts in "Of which paid work", income and points; neutral earns nothing (user ruling). F2b is now resolved this way. (2) Diary "Add entry": any time of day, any overlap refused (names the clashing row), backup, Undo. Limits: Edit entry does not check overlaps; tag-rule evidence covers only rows pruned since G9c. Also fixed: backup pruning could delete the newest backup (same-second names). Detail `context/todos.md` 2026-11-04 G9c.
+- **0i (2026-11-04)** Vision 0c PLAN proposed, awaiting user answers (1) order: 'Needs your answer' list in Diary (unmatched rows grouped, one answer = a rule) -> Telegram chat names as rule words (no message text) -> AI suggests category/tag per group, titles only, within the cap, user confirms, never writes alone; push stays manual (secret scan first); (2) item a (self-editing code) NOT recommended, proposed instead: app writes change suggestions, built and tested in session. Done already: learning from corrections (G9b/G9c), after-hours work, cap, backup/preview/undo. Next: wait for answers, then acceptance cases first (solo flow).
+- **0m (2026-11-26) Mac: blocks log-out:** fix installed 2026-11-29. Closes after one real log-out.
+- **0n (2026-11-29) Mac vs Windows:** faults 1-3 + neutral overdue titles + rose "late" installed and running; Planillium added to Hammerspoon's keep list, close-to-hide seen working. (c) screen lock: "Screen locked" logged 29 Nov 23:58 and 30 Nov 09:59, 11:38 = done. (d) Accessibility: see 0o. Open, not requested: faults 4-7 and white-on-red danger buttons in dark. Previous app: `regular/avalonia/Planillium.Mac/dist/Planillium-previous-1.2.0-6e989bf.zip`. Detail `context/open-items.md` 0n.
+- **0o (2026-11-30) Mac:** bottom cut-off, date icon, pie, opacity (1dc8879) + field captions (UNCOMMITTED) installed 11:54. Compact calendar, all text 14 like the date box (UNCOMMITTED), installed 13:36; Accessibility entry reset and Planillium switch clicked by Claude, waiting on the user's Touch ID/password. Then restart the app; pass = no "Accessibility permission missing" after the new "starting" line in `~/Library/Application Support/Planillium/data/mentor-winui.log`. Offered, not decided: stable signing certificate so reinstalls keep the permission. Also awaiting: bottom reachable; pie blue vs PC. Rollback `dist/Planillium-previous-1.2.0-1dc8879-captions.zip`. Detail `context/open-items.md` 0o.
+- **0p (2026-11-30) Mac: doubled diary rows** fix (UNCOMMITTED) built in `dist/Planillium.app`, NOT installed: waits for the user's "install" (quit, replace, `tccutil reset Accessibility com.planillium.app`, open; user approves the permission with Touch ID; restart; check log as in 0o, and exactly one "tracking started" per start). Until then a menu-bar reopen doubles rows again. Offered, awaiting confirmation: delete the duplicate rows in the real `time_diary` for 30 Nov (backup first; check paid/income too). Detail `context/open-items.md` 0p.
+- **Process (2026-10-25)** Lessons loop added: `regular/LESSONS-INBOX.md` and `agentic/LESSONS-INBOX.md` (PM-written) are merged into each side's `LESSONS.md` by its head; QA standing checks in `~/.claude/reference/app-qa-checks.md` §5.
+

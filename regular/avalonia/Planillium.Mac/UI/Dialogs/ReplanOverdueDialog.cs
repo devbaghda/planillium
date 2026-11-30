@@ -37,7 +37,8 @@ public static class ReplanOverdueDialog
         });
 
         var rows = new List<(Plan Plan, AssignedTask Task, CalendarDatePicker Picker)>();
-        var listPanel = new StackPanel { Spacing = 10 };
+        // Right gap: Mac scrollbars draw over the content, so long task names ran under it.
+        var listPanel = new StackPanel { Spacing = 10, Margin = new Thickness(0, 0, 16, 0) };
         foreach (var (plan, task, daysOverdue) in overdue)
         {
             // Today, not tomorrow — every task in this dialog is already overdue,
@@ -47,9 +48,6 @@ public static class ReplanOverdueDialog
             var minOffset = new DateTimeOffset(minDate.ToDateTime(TimeOnly.MinValue));
             var picker = new CalendarDatePicker
             {
-                Header = multiPlan
-                    ? $"{task.Task.Text} ({plan.Name}) — {daysOverdue}d overdue"
-                    : $"{task.Task.Text} — {daysOverdue}d overdue",
                 MinDate = minOffset,
                 Date = minOffset,
                 PlaceholderText = "Pick a date",
@@ -59,7 +57,9 @@ public static class ReplanOverdueDialog
                 DateFormat = "{day.integer(2)}.{month.integer(2)}.{year.full}",
             };
             rows.Add((plan, task, picker));
-            listPanel.Children.Add(picker);
+            listPanel.Children.Add(Ui.Labelled(multiPlan
+                ? $"{task.Task.Text} ({plan.Name}) — {daysOverdue}d overdue"
+                : $"{task.Task.Text} — {daysOverdue}d overdue", picker));
         }
         panel.Children.Add(new ScrollViewer
         {

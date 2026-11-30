@@ -35,22 +35,22 @@ public static class EditDiaryEntryDialog
         };
         panel.Children.Add(durBox);
 
-        var catBox = new ComboBox { Header = "Category", HorizontalAlignment = HorizontalAlignment.Stretch };
+        var catBox = new ComboBox { HorizontalAlignment = HorizontalAlignment.Stretch };
         foreach (var (label, value) in DiaryCategory.EditableOptions)
             catBox.Items.Add(new ComboBoxItem { Content = label, Tag = value });
         catBox.SelectedIndex = Array.FindIndex(DiaryCategory.EditableOptions, c => c.Value == category) is >= 0 and var i ? i : 0;
-        panel.Children.Add(catBox);
+        panel.Children.Add(Ui.Labelled("Category", catBox));
 
         // A second, independent axis (2026-08-06) — unlike Category, "(none)" is a real,
         // common choice here (most entries have no tag), so it's first in the list rather
         // than defaulted away like Category's mandatory five.
-        var tagBox = new ComboBox { Header = "Tag (optional)", HorizontalAlignment = HorizontalAlignment.Stretch };
+        var tagBox = new ComboBox { HorizontalAlignment = HorizontalAlignment.Stretch };
         tagBox.Items.Add(new ComboBoxItem { Content = "(none)", Tag = null });
         foreach (var (label, value) in DiaryTag.Options)
             tagBox.Items.Add(new ComboBoxItem { Content = label, Tag = value });
         tagBox.SelectedIndex = tag is null ? 0
             : Array.FindIndex(DiaryTag.Options, t => DiaryTag.Same(t.Value, tag)) is >= 0 and var ti ? ti + 1 : 0;
-        panel.Children.Add(tagBox);
+        panel.Children.Add(Ui.Labelled("Tag (optional)", tagBox));
 
         // AutoSuggestBox, not a plain TextBox — surfaces your own most commonly-used
         // descriptions (across every category, not just idle-answer text) as soon as you
@@ -64,11 +64,10 @@ public static class EditDiaryEntryDialog
 
         var descBox = new AutoSuggestBox
         {
-            Header = "Description",
             Text = description ?? "",
         };
         DialogControls.WireFrequentSuggestions(descBox, frequent);
-        panel.Children.Add(descBox);
+        panel.Children.Add(Ui.Labelled("Description", descBox));
 
         // Real one-tap chips alongside the dropdown, mirroring SplitDiaryEntryDialog's own fix for
         // the same documented gap (MostFrequentDescriptions' doc comment promises "quick-pick chips

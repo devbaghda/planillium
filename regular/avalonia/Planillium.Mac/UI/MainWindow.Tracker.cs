@@ -75,6 +75,7 @@ public sealed partial class MainWindow
         // Python app is running, whichever order the two were launched in.
         try
         {
+            Tracker?.Stop();   // never two at once, whichever path got here
             Tracker = new ActivityTracker(ConfigService.Root);
             Tracker.OnStatus += (cls, window) => _dq.TryEnqueue(() => UpdatePill(cls, window));
             Tracker.OnAlert += (title, msg) => _dq.TryEnqueue(() => Notify(title, msg));
@@ -101,6 +102,7 @@ public sealed partial class MainWindow
             }
             catch (Exception ex) { Log.Error("StartTracker.LastDiaryEnd", ex); }
             Tracker.Start(resumeFrom ?? lastDiaryEnd);
+            Log.Info("StartTracker: tracking started");
         }
         catch (Exception ex)
         {

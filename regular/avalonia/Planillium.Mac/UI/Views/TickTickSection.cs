@@ -8,7 +8,9 @@ namespace Planillium.App.Views;
 /// </summary>
 public static class TickTickSection
 {
-    public static async Task LoadAsync(StackPanel host)
+    /// <param name="state">Receives the few words shown on the folded band's header, so the user sees
+    /// "not connected" or "sync failed" without opening it.</param>
+    public static async Task LoadAsync(StackPanel host, Action<string> state)
     {
         // A generation token stashed on the host itself (TodayPage's TickTickHost panel
         // is reused across navigations under NavigationCacheMode="Enabled") — if the user
@@ -27,27 +29,29 @@ public static class TickTickSection
         try
         {
             host.Children.Clear();
-            host.Children.Add(Header());
 
             if (!TickTickService.IsAuthorized)
             {
+                state("not connected");
                 host.Children.Add(Muted("Not connected."));
-                var connect = new HyperlinkButton { Content = "Connect TickTick…", FontSize = 13 };
+                var connect = new HyperlinkButton { Content = "Connect TickTick…", FontSize = 13, Margin = new Thickness(10, 0, 0, 6) };
                 connect.Click += async (_, _) =>
                 {
                     if (await Dialogs.TickTickConnectDialog.ShowAsync(TopLevel.GetTopLevel(host)!))
-                        await LoadAsync(host);
+                        await LoadAsync(host, state);
                 };
                 host.Children.Add(connect);
                 return;
             }
 
+            state("loading…");
             loading = Muted("Loading…");
             host.Children.Add(loading);
 
             var tasks = await TickTickService.TasksDueTodayAsync();
             if (!Current()) return;
             host.Children.Remove(loading);
+            state(tasks.Count == 0 ? "none due today" : $"{tasks.Count} task{(tasks.Count == 1 ? "" : "s")}");
             if (tasks.Count == 0)
             {
                 host.Children.Add(Muted("No personal TickTick tasks due today."));
@@ -63,36 +67,30 @@ public static class TickTickSection
                         Height = 1,
                         Background = Ui.Brush("DividerStrokeColorDefaultBrush"),
                     });
-                list.Children.Add(TaskRow(t, host));
+                list.Children.Add(TaskRow(t, host, state));
             }
-            host.Children.Add(new Border
-            {
-                Background = Ui.Brush("CardBackgroundFillColorDefaultBrush"),
-                BorderBrush = Ui.Brush("CardStrokeColorDefaultBrush"),
-                BorderThickness = new Thickness(1),
-                CornerRadius = new CornerRadius(8),
-                Child = list,
-            });
+            host.Children.Add(list);
         }
         catch (Exception ex)
         {
             Log.Error("TickTickSection.Load", ex);
             if (!Current()) return;
             if (loading is not null) host.Children.Remove(loading);
+            state("sync failed");
             host.Children.Add(Muted(Log.Friendly("TickTick sync failed", ex)));
-            var reconnect = new HyperlinkButton { Content = "Reconnect TickTick…", FontSize = 13 };
+            var reconnect = new HyperlinkButton { Content = "Reconnect TickTick…", FontSize = 13, Margin = new Thickness(10, 0, 0, 6) };
             reconnect.Click += async (_, _) =>
             {
                 if (await Dialogs.TickTickConnectDialog.ShowAsync(TopLevel.GetTopLevel(host)!))
-                    await LoadAsync(host);
+                    await LoadAsync(host, state);
             };
             host.Children.Add(reconnect);
         }
     }
 
-    private static Grid TaskRow(TickTickService.TtTask t, StackPanel host)
+    private static Grid TaskRow(TickTickService.TtTask t, StackPanel host, Action<string> state)
     {
-        var grid = new Grid { Margin = new Thickness(16, 10, 16, 10), ColumnSpacing = 12 };
+        var grid = new Grid { Margin = new Thickness(14, 4, 14, 4), ColumnSpacing = 12 };
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
@@ -106,7 +104,7 @@ public static class TickTickSection
             try
             {
                 await TickTickService.CompleteTaskAsync(t.ProjectId, t.Id);
-                await LoadAsync(host);
+                await LoadAsync(host, state);
             }
             catch (Exception ex)
             {
@@ -172,18 +170,11 @@ public static class TickTickSection
         _ => null,
     };
 
-    private static TextBlock Header() => new()
-    {
-        Text = "My Tasks  ·  TickTick",
-        FontSize = 20, FontWeight = FontWeight.SemiBold,
-        Margin = new Thickness(0, 18, 0, 2),
-    };
-
     private static TextBlock Muted(string text) => new()
     {
         Text = text,
         TextWrapping = TextWrapping.Wrap,
         Foreground = Ui.Brush("TextFillColorTertiaryBrush"),
-        Margin = new Thickness(2, 8, 0, 8),
+        Margin = new Thickness(14, 8, 14, 8),
     };
 }
