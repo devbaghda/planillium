@@ -14,6 +14,8 @@
 
 ## Done
 
+### 2026-11-30 -- User sign-off on the installed Mac app: "all good now with the app"; closes the awaited view on 0o and 0q.
+
 ### 2026-11-30 -- Mac doubled diary rows: fix installed 15:10 and nine duplicate `time_diary` rows of 30 Nov deleted (user confirmed both; backup `data/backups/pre-dedup-2026-11-30.db`). Cause: Avalonia raises `Opened` on every `Show()`, so each menu-bar reopen started another tracker. Permission approved and checked 15:16; the two 26 Nov doubles (24939, 24940) deleted too (backup `pre-dedup-2026-11-26.db`).
 
 ### 2026-11-30 -- Mac: pages scroll to their end (Avalonia leaves `ScrollViewer.Padding` out of the scroll range; gap moved to a wrapper), date button shows a calendar icon, pie/legend/bars in Windows blue (`ChartBrush`, standard #005FB8/#60CDFF, assumed), opacity makes the window see-through (`Platform/WindowOpacity.cs`, NSWindow alpha). Windows code unchanged. Acceptance and verdict: `context/acceptance/2026-11-29-mac-scroll-picker-pie-opacity.md`. Seen, not fixed: `PaidWork_Equals...(Week)` fails only in the full test run.
@@ -788,3 +790,6 @@ settings (no secrets) · `plans/{active,queued,archive}/` · `data/progress.db` 
 - Fixed on the way: 14 px jumps scrolling up; notes indented; Reports diary rows out of order/repeated (also in
   the last commit).
 - Headless: 136 checks pass; TickTick account states untestable. Built to `dist/`; installed on "install it and open" (17:01); committed on "done , commit" with the day's other Mac work.
+
+## 3 Dec 2026 - Mac: browsers and idle dialog crash
+- Game session 2 Dec 15:00-16:06 was logged under "DuckDuckGo", not seen as a browser. Added DuckDuckGo, Arc, Vivaldi, Orion, Zen in `Program.cs` (Mac only). Idle dialog NullReferenceException (`input.Text` null when empty) fixed for every box via `HTextBox.Text`. Built clean to `dist/`; not installed, not committed.

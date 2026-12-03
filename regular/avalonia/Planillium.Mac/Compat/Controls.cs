@@ -70,6 +70,8 @@ public class HTextBox : Avalonia.Controls.TextBox
 {
     protected override Type StyleKeyOverride => typeof(Avalonia.Controls.TextBox);
     private object? _header; private string? _placeholder;
+    /// <summary>WinUI never returns null here; Avalonia does when the box is empty (crashed the idle dialog, 2 Dec 2026).</summary>
+    public new string Text { get => base.Text ?? ""; set => base.Text = value; }
     /// <summary>WinUI Header → floating label (shown in place of the hint while empty).</summary>
     public object? Header { get => _header; set { _header = value; Sync(); } }
     public string? PlaceholderText { get => _placeholder; set { _placeholder = value; Sync(); } }

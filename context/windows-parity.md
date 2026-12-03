@@ -19,4 +19,4 @@ All these requests said "Mac" when made, so confirm each one when porting starts
 
 Mac-only faults, or the Mac catching up with Windows: app names, screen lock, quit/log-out, page bottom cut off,
 date icon, pie colour, opacity, field captions (30 Nov), compact calendar (30 Nov), doubled diary rows (30 Nov),
-diary rows out of order while scrolling (30 Nov; Avalonia list reuse, Windows diary not checked).
+diary rows out of order while scrolling (30 Nov; Avalonia list reuse, Windows diary not checked), Mac browsers DuckDuckGo/Arc/Vivaldi/Orion/Zen added at startup (3 Dec; Windows list unchanged), empty TextBox.Text never null (3 Dec; WinUI already returns "").

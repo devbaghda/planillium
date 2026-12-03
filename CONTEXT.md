@@ -38,10 +38,10 @@ User lives in Milan, moving to Utrecht/Eindhoven; goal a Dutch Digital Transform
 - Settings sections save independently. `dotnet test -c Release` must never reach the real DB (`PLANILLIUM_TESTS`).
 
 ## 7. Still open
-- **0q (30 Nov) Mac Today + Schedule on one page:** installed, committed, Accessibility granted
-  again. Awaiting the user's view in daily use. TickTick account states untested. Detail: open items 0q.
+- **0q (30 Nov) Mac Today + Schedule on one page:** installed, committed. User, 30 Nov: "all good
+  now with the app"; will report new faults. TickTick account states untested. Detail: open items 0q.
 - **0p (30 Nov) Mac doubled rows:** done: fix installed and approved; 26 and 30 Nov cleaned. Committed 30 Nov.
-- **0o (30 Nov) Mac:** calendar installed; Accessibility: see 0p. Awaiting: bottom reachable, pie colour vs PC. Offered, undecided: stable signing certificate. Rollback zips in `dist/`.
+- **0o (30 Nov) Mac:** calendar installed; Accessibility: see 0p. View covered by 0q's "all good". Offered, undecided: stable signing certificate. Rollback zips in `dist/`.
 - **0n (29 Nov) Mac vs Windows:** faults 4-7 and white-on-red danger buttons in dark, open, not requested.
 - **0m (26 Nov) Mac blocks log-out:** fix installed; closes after one real log-out.
 - **0l (12 Nov) test run hit real data:** restored/reconstructed; owed: user has not clicked Learned rules > Apply to
