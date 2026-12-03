@@ -252,3 +252,13 @@ One line per item; full detail and history in `context/open-items.md` (grep the 
 - **0p (2026-11-30) Mac: doubled diary rows** fix (UNCOMMITTED) built in `dist/Planillium.app`, NOT installed: waits for the user's "install" (quit, replace, `tccutil reset Accessibility com.planillium.app`, open; user approves the permission with Touch ID; restart; check log as in 0o, and exactly one "tracking started" per start). Until then a menu-bar reopen doubles rows again. Offered, awaiting confirmation: delete the duplicate rows in the real `time_diary` for 30 Nov (backup first; check paid/income too). Detail `context/open-items.md` 0p.
 - **Process (2026-10-25)** Lessons loop added: `regular/LESSONS-INBOX.md` and `agentic/LESSONS-INBOX.md` (PM-written) are merged into each side's `LESSONS.md` by its head; QA standing checks in `~/.claude/reference/app-qa-checks.md` §5.
 
+
+## 0r (3 Dec 2026) Plans rewrite
+User rules: each plan max 60 min per day (3 plans = 3 h/day); no task over 60 min; tasks per day unlimited within that; done tasks,
+balance (-885, 265 ledger rows) and completions untouched; past overdue points stay, no new overdue penalty (the 25 overdue tasks
+are rescheduled from 4 Dec); same order as now; split leftover time first (min part 20 min); queued plan: split only, no days.
+Decisions logged: rule 7 "one task per day" no longer governs this one-off (user, 3 Dec).
+Done: Mac fixes 0baafbc (browsers, empty TextBox.Text). Backup made. Prompts changed (PlanTemplates.cs, PlanRemainder.cs).
+Open: (1) confirm and run `python3 context/tools/rewrite_plans.py --apply` with app quit; (2) queued plan
+`ai-agent-architect-fast-track` is NOT yet handled by the script (split only, keep inert); (3) scan `~/CLAUDE` projects and mark
+covered tasks done with points; (4) amend DECISIONS rule 7; (5) check `ticktick_sync` row "Book PL-300 exam" (open task, day moves).

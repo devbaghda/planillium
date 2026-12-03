@@ -793,3 +793,10 @@ settings (no secrets) · `plans/{active,queued,archive}/` · `data/progress.db` 
 
 ## 3 Dec 2026 - Mac: browsers and idle dialog crash
 - Game session 2 Dec 15:00-16:06 was logged under "DuckDuckGo", not seen as a browser. Added DuckDuckGo, Arc, Vivaldi, Orion, Zen in `Program.cs` (Mac only). Idle dialog NullReferenceException (`input.Text` null when empty) fixed for every box via `HTextBox.Text`. Built clean to `dist/`; not installed, not committed.
+
+## 3 Dec 2026 (later) - plans rewrite prepared, not applied
+- User rules for the rewrite are in open items 0r (60 min/day per plan, 3 plans = 3 h/day, done tasks and balance untouched, past overdue points stay, same order, leftover time filled first).
+- Backup `data/backups/pre-planrewrite-2026-12-03/` verified. Prompts (3 templates + Replace remaining) now carry the 60-min rule (shared files, so Windows too). `context/tools/rewrite_plans.py` dry run PASS. Waiting for "apply".
+
+## 3 Dec 2026 (later)
+Plans rewrite applied: 3 active plans and queued plan cut to 60 min/day; AI plan Reddit removed; 4 tasks done (+49, balance -836); 4 test rows deleted from task_overrides. Scripts: context/tools/rewrite_plans.py, ai_plan_fix.py. Step 7 scan done: only those 4 covered. Owed: open app and check plans.

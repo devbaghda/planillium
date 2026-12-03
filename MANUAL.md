@@ -65,6 +65,8 @@ Each plan can include:
 - briefing context,
 - and, per task, the specific apps/tools/websites it actually needs.
 
+Plan prompts also ask Claude for no task over 60 minutes and at most 60 minutes of tasks per day in one plan; longer work comes back split as "Name (1/3)".
+
 When you generate a plan through Claude (the "Add Plan" wizard's prompt templates), Claude is asked to name the specific apps/tools/websites each task needs. Since 2026-11-12 these are only kept in the plan: Planillium no longer turns them into activity keywords (the keyword lists were removed; learned rules decide).
 
 A plan you were already partway through before this existed isn't left out: if its tasks carry a

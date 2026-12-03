@@ -5,6 +5,7 @@ going forward; the original Python/Tkinter version is retired.
 
 ## Unreleased
 
+- **Plans: 60 minutes a day per plan.** The plan prompts (new plan, reformat, Replace remaining) now ask for no task over 60 minutes and no more than 60 minutes of tasks on one day. Longer work is split into parts such as "Name (1/3)".
 - **Mac: Today and Schedule fit one window.** Each plan is a foldable band with its own scrolling box; the boxes share the window height, and the page scrolls only when they cannot fit. On Today, duration, note and Details sit at the right of each task, and TickTick is one band, folded at first. On Schedule, Day off sits in the day's heading line.
 - **Mac: Reports diary rows stay in order while scrolling.** They could appear out of order or repeated.
 - **Mac: diary rows no longer double.** Reopening the window from the menu bar started a second tracker, so idle and other time was recorded twice (and a paused tracker restarted).

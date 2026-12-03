@@ -72,6 +72,12 @@ the plan, not just visible here in chat. Match this exact schema:
   ]
 }
 
+Time limit (hard rule): no single task may take more than 60 minutes
+("duration_min" 60 or less), and all tasks sharing one "day" must add up to at
+most 60 minutes in total. Work that needs longer is split into numbered parts
+("Task name (1/3)", "(2/3)", ...) on consecutive days, each part a complete,
+doable step of its own. Never bundle several hours into one day.
+
 Multiple tasks can share the same "day" if they belong together in one
 session. Use "category": "theory" for concept learning, "practice" for
 drills/exercises, "project" for a built artifact, "review" for consolidation/
@@ -164,6 +170,12 @@ the plan, not just visible here in chat. Match this exact schema:
   ]
 }
 
+Time limit (hard rule): no single task may take more than 60 minutes
+("duration_min" 60 or less), and all tasks sharing one "day" must add up to at
+most 60 minutes in total. Work that needs longer is split into numbered parts
+("Task name (1/3)", "(2/3)", ...) on consecutive days, each part a complete,
+doable step of its own. Never bundle several hours into one day.
+
 Multiple tasks can share the same "day" if they belong together. Use
 "category": "research" for information-gathering, "decision" for
 choices/comparisons to lock in, "logistics" for paperwork/admin/coordination,
@@ -220,6 +232,11 @@ nothing else inside the fence, matching this exact schema:
     }
   ]
 }
+
+Time limit (hard rule): no task may be longer than 60 minutes. If one of my steps
+takes longer, split it into numbered parts ("Task name (1/2)", "(2/2)", ...) of 60
+minutes or less, on consecutive days, keeping my wording and order. Tasks sharing one
+"day" add up to at most 60 minutes.
 
 Only include a per-task "mentor_note" or a plan-level "briefing" block (same
 shape as those used elsewhere in this app: high_leverage, ignore_completely,

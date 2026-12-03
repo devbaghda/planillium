@@ -68,7 +68,9 @@ public static class PlanRemainder
         sb.AppendLine();
         sb.AppendLine("Rules: number \"day\" from 1 for the first remaining task (the app shifts it to continue after " +
                       "my done tasks). Every \"task\" title must be unique and must not match any done title above. " +
-                      "Do not include the done tasks.");
+                      "Do not include the done tasks. Time limit: no task longer than 60 minutes (\"duration_min\" 60 or less) and " +
+                      "all tasks sharing one \"day\" total at most 60 minutes; split longer work into numbered parts " +
+                      "(\"Name (1/2)\", \"(2/2)\") on consecutive days.");
         return sb.ToString();
     }
 

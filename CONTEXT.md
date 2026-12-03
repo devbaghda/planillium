@@ -2,7 +2,7 @@
 
 > Read in full at session start. What is true here; `CLAUDE.md` is how to work, `DECISIONS.md` holds the business
 > rules and lessons. Kept within the Stop hook's character budget; detail goes to `context/` (never compacted).
-> Last updated 30 Nov 2026.
+> Last updated 3 Dec 2026.
 
 ## 1. What this is
 Desktop mentor/accountability app: tracks up to 3 active plans, monitors activity, logs the day, weekly reports.
@@ -33,11 +33,15 @@ User lives in Milan, moving to Utrecht/Eindhoven; goal a Dutch Digital Transform
 
 ## 5. Rules that are not negotiable
 - `progress.db` is live data: writes need confirmation naming table and change. Repo is public.
-- Check every sibling. One pair of working hours governs nag and diary. One task per day is the steady state;
+- Check every sibling. One pair of working hours governs nag and diary. Plans hold at most 60 min per day per plan (rule 7, amended 3 Dec);
   Reschedule/Day-off and Move-to-today shift differently on purpose. "Day X of Y" is display only.
 - Settings sections save independently. `dotnet test -c Release` must never reach the real DB (`PLANILLIUM_TESTS`).
 
 ## 7. Still open
+- **0r (3 Dec) Plans rewrite, 60 min/day per plan:** backup `data/backups/pre-planrewrite-2026-12-03/` (verified). Prompts
+  (3 templates + Replace remaining) now say max 60 min/task and per day: built. Script
+  `context/tools/rewrite_plans.py` dry run PASS (Nl ends 28 May 2027, Claude 5 Jan, AI 19 Feb); APPLIED 3 Dec (plans, queued plan, 4 tasks done +49, Reddit removed, 4 test rows deleted; balance -836). Then step 7: scan `~/CLAUDE`
+  projects, mark covered tasks done, award points (needs per-task list + confirmation). Detail: open items 0r.
 - **0q (30 Nov) Mac Today + Schedule on one page:** installed, committed. User, 30 Nov: "all good
   now with the app"; will report new faults. TickTick account states untested. Detail: open items 0q.
 - **0p (30 Nov) Mac doubled rows:** done: fix installed and approved; 26 and 30 Nov cleaned. Committed 30 Nov.

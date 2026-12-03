@@ -37,7 +37,9 @@
    applies once for the day-of miss (folded into that day's `daily_score`) and again
    *every subsequent day* it stays outstanding (`overdue_accrual`, capped at 3 days).
    Rescheduling doesn't refund penalties already taken.
-7. **The user's steady-state rule: one task per day, and no dead days either.** A day
+7. **The user's steady-state rule: one task per day, and no dead days either.**
+   *Amended 2026-12-03: plans now carry as many tasks per day as fit in 60 min (per plan, per day;
+   no task over 60 min; longer work is split "Name (1/2)"). Prompt templates enforce it.* A day
    holding two tasks is only ever a transient fact ("I did two things today"), never a
    permanent state a scheduling action should create; a day left holding zero once
    something moves off it isn't meant to be permanent either. Reschedule/Day-off and
