@@ -799,4 +799,4 @@ settings (no secrets) · `plans/{active,queued,archive}/` · `data/progress.db` 
 - Backup `data/backups/pre-planrewrite-2026-12-03/` verified. Prompts (3 templates + Replace remaining) now carry the 60-min rule (shared files, so Windows too). `context/tools/rewrite_plans.py` dry run PASS. Waiting for "apply".
 
 ## 3 Dec 2026 (later)
-Plans rewrite applied: 3 active plans and queued plan cut to 60 min/day; AI plan Reddit removed; 4 tasks done (+49, balance -836); 4 test rows deleted from task_overrides. Scripts: context/tools/rewrite_plans.py, ai_plan_fix.py. Step 7 scan done: only those 4 covered. Owed: open app and check plans.
+Plans rewrite applied: 3 active plans and queued plan cut to 60 min/day; AI plan Reddit removed; 4 tasks done (+49, balance -836); 4 test rows deleted from task_overrides. Scripts: context/tools/rewrite_plans.py, ai_plan_fix.py. Step 7 scan done: only those 4 covered. App opened, user confirmed all plans look right (3 Dec).

@@ -40,7 +40,7 @@ User lives in Milan, moving to Utrecht/Eindhoven; goal a Dutch Digital Transform
 ## 7. Still open
 - **0r (3 Dec) Plans rewrite, 60 min/day per plan:** backup `data/backups/pre-planrewrite-2026-12-03/` (verified). Prompts
   (3 templates + Replace remaining) now say max 60 min/task and per day: built. Script
-  `context/tools/rewrite_plans.py` dry run PASS (Nl ends 28 May 2027, Claude 5 Jan, AI 19 Feb); APPLIED 3 Dec (plans, queued plan, 4 tasks done +49, Reddit removed, 4 test rows deleted; balance -836). Then step 7: scan `~/CLAUDE`
+  `context/tools/rewrite_plans.py` dry run PASS (Nl ends 28 May 2027, Claude 5 Jan, AI 19 Feb); APPLIED 3 Dec (plans, queued plan, 4 tasks done +49, Reddit removed, 4 test rows deleted; balance -836). User checked in app: plans right. Then step 7: scan `~/CLAUDE`
   projects, mark covered tasks done, award points (needs per-task list + confirmation). Detail: open items 0r.
 - **0q (30 Nov) Mac Today + Schedule on one page:** installed, committed. User, 30 Nov: "all good
   now with the app"; will report new faults. TickTick account states untested. Detail: open items 0q.
