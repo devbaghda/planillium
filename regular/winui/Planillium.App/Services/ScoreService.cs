@@ -249,9 +249,9 @@ public sealed class ScoreService : IDisposable
     /// <summary>Same formula as DayScore, broken into its individual terms
     /// for display (the evening review's line-by-line ledger).
     /// <paramref name="isExemptDay"/> (AllPlansScoringExempt — every active plan off,
-    /// 2026-07-17 request) suppresses every passive term — on/off-plan minutes, the
-    /// missed-task penalty, and the streak bonus — since nothing is actually expected of
-    /// you on a day off. TaskPoints/MultiTaskBonus are NOT suppressed: bringing in and
+    /// 2026-07-17 request) suppresses the off-plan minutes, the missed-task penalty and the
+    /// streak bonus — nothing is expected of you on a day off. On-plan minutes still score
+    /// (user, 2026-12-06): work tracked on a day off earns its points. TaskPoints/MultiTaskBonus are NOT suppressed: bringing in and
     /// finishing a task on an otherwise-off day still earns its own credit, the one
     /// explicit exception the user asked for.</summary>
     public DayScoreBreakdown ComputeDayScore(int done, int total, int onMin, int offMin, int streak = 0,
@@ -259,7 +259,7 @@ public sealed class ScoreService : IDisposable
         new(
             TaskPoints: done * ConfigService.ScoringRate("task_completed"),
             MultiTaskBonus: Math.Max(0, done - 1) * ConfigService.ScoringRate("multi_task_bonus_per_extra_task"),
-            OnPlanPoints: isExemptDay ? 0 : (int)(onMin / 60.0 * ConfigService.ScoringRate("on_plan_hour")),
+            OnPlanPoints: (int)(onMin / 60.0 * ConfigService.ScoringRate("on_plan_hour")),
             OffPlanPoints: isExemptDay ? 0 : (int)(offMin / 60.0 * ConfigService.ScoringRate("off_plan_hour")),
             MissedPoints: isExemptDay ? 0 : Math.Max(0, total - done) * ConfigService.ScoringRate("task_overdue_penalty"),
             StreakBonus: isExemptDay ? 0 : streak * ConfigService.ScoringRate("streak_bonus_per_day"));

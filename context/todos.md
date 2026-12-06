@@ -800,3 +800,6 @@ settings (no secrets) · `plans/{active,queued,archive}/` · `data/progress.db` 
 
 ## 3 Dec 2026 (later)
 Plans rewrite applied: 3 active plans and queued plan cut to 60 min/day; AI plan Reddit removed; 4 tasks done (+49, balance -836); 4 test rows deleted from task_overrides. Scripts: context/tools/rewrite_plans.py, ai_plan_fix.py. Step 7 scan done: only those 4 covered. App opened, user confirmed all plans look right (3 Dec).
+
+## 6 Dec 2026
+Day-off work counts (open items 0s): tracker, score and Reports changed in shared files; DECISIONS rule 10 amended; Mac builds, Windows tests not run, not installed or committed.

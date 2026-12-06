@@ -7,6 +7,7 @@ version later as well." Every Mac change gets one row here in the same pass. Por
 
 | Date | Change on Mac | Windows today (code check 30 Nov, not run) | Acceptance file |
 |---|---|---|---|
+| 6 Dec | Day off work counts (shared files, so Windows gets it on rebuild: `ActivityTracker`, `ScoreService`, `ReportData`): rest-day tracking, on-plan points, Reports totals | built in shared code; Windows exe not rebuilt, tests not run | none yet |
 | 25 Nov | Colour theme setting: Mint / Muted blue | no such setting found | `2026-11-25-mac-themes-status-text.md` |
 | 25 Nov | Only the status words are coloured ("N days late", drift card, due line, balance figures) | late caption and drift text are single strings; screens not compared | same |
 | 29 Nov | Overdue task titles in regular text colour | titles red (`Views/TaskRowStyle.cs`) | `2026-11-29-mac-names-lock-quit-colours.md` |

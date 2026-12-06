@@ -97,7 +97,11 @@
     (recurring exclusion or manual day-off — `ScoreService.AllPlansScoringExempt`; one
     plan off while another still has real work due does NOT trigger this), that day's
     on/off-plan minutes, missed-task penalty, and streak bonus are all suppressed —
-    "no points calculation" is the default for a day off. The one exception: a task
+    "no points calculation" is the default for a day off. **Amended 2026-12-06 (user): work
+    done on a day off counts.** On-plan minutes score, and on-plan and paid minutes count in the
+    Reports totals; off-plan, neutral and idle minutes stay out. A recurring rest day (weekend)
+    now tracks like a manual day off (only confident work is recorded), not nothing at all.
+    One exception, as before: a task
     actually brought in and completed that day (e.g. via Move-to-today onto an
     off day) still earns its own task-completion + multi-task-bonus credit — being off
     doesn't forfeit credit for real work done anyway. The same day-off dates are also

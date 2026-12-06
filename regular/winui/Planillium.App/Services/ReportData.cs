@@ -106,8 +106,9 @@ public static class ReportData
     /// separate walks each re-derived their own numbers).
     ///
     /// Two rules are baked in here rather than repeated at each caller, because they used to be:
-    ///   * A day off contributes NO minutes — tracked, still in the raw diary, but excluded from
-    ///     every Reports total the same way it's excluded from scoring (2026-07-17 request).
+    ///   * A day off contributes only its work minutes (on-plan and paid) — user, 2026-12-06:
+    ///     work done on a day off counts in the totals like its score. Off-plan, neutral and idle
+    ///     minutes stay out (2026-07-17 request).
     ///   * A day off DOES contribute its score: a task genuinely completed on a day off still
     ///     earns its credit. The bucket tables previously skipped exempt dates outright, so once
     ///     they gained a score column they would have quietly disagreed with the card.
@@ -127,7 +128,7 @@ public static class ReportData
             var m = minutes.TryGetValue(d, out var found) ? found : CategoryMinutes.Zero;
             var isExempt = score.AllPlansScoringExempt(d);
             var s = score.DayScore(done, total, m.On, m.Off, score.CurrentStreak(d), isExempt);
-            yield return (d, isExempt ? CategoryMinutes.Zero : m, s, done, total, isExempt);
+            yield return (d, isExempt ? new CategoryMinutes(m.On, 0, 0, m.Paid, 0) : m, s, done, total, isExempt);
         }
     }
 
@@ -376,10 +377,12 @@ public static class ReportData
         using var r = cmd.ExecuteReader();
         while (r.Read())
         {
-            // Same day-off exclusion as TopDistractions above (2026-07-17 request).
-            if (!r.GetString(0).TryParseIsoDate(out var d) || score.AllPlansScoringExempt(d)) continue;
+            // Day-off exclusion as in TopDistractions above (2026-07-17), but work rows stay
+            // (on-plan, paid: user, 2026-12-06).
+            if (!r.GetString(0).TryParseIsoDate(out var d)) continue;
             var window = r.GetString(1);
             var cat = r.GetString(2);
+            if (score.AllPlansScoringExempt(d) && cat != DiaryCategory.OnPlan && cat != DiaryCategory.Paid) continue;
             var desc = r.IsDBNull(3) ? null : r.GetString(3);
             var mins = r.IsDBNull(4) ? 0 : r.GetInt32(4);
             var effective = EffectiveWindow(window, desc);

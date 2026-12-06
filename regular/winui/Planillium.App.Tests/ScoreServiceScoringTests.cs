@@ -166,8 +166,8 @@ public sealed class ScoreServiceScoringTests
     [Fact]
     public void ComputeDayScore_IsExemptDay_SuppressesPassiveTermsButKeepsTaskCredit()
     {
-        // 2026-07-17: on a day off, on/off-plan minutes, the missed-task penalty, and the
-        // streak bonus should all be suppressed — but a task actually completed that day
+        // 2026-07-17: on a day off, off-plan minutes, the missed-task penalty, and the
+        // streak bonus are suppressed (on-plan minutes score since 2026-12-06) — but a task actually completed that day
         // still earns its own credit, the one explicit exception requested.
         var planId = "test-" + Guid.NewGuid();
         var plan = MakePlan(planId, (1, "Task"));
@@ -178,7 +178,8 @@ public sealed class ScoreServiceScoringTests
 
         Assert.Equal(2 * 10, b.TaskPoints);
         Assert.Equal((2 - 1) * 3, b.MultiTaskBonus);
-        Assert.Equal(0, b.OnPlanPoints);
+        Assert.Equal(b.OnPlanPoints, (int)(120 / 60.0 * ConfigService.ScoringRate("on_plan_hour")));  // 2026-12-06: on-plan minutes score on a day off
+        Assert.True(b.OnPlanPoints > 0);
         Assert.Equal(0, b.OffPlanPoints);
         Assert.Equal(0, b.MissedPoints);
         Assert.Equal(0, b.StreakBonus);

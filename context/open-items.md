@@ -262,3 +262,4 @@ Done: Mac fixes 0baafbc (browsers, empty TextBox.Text). Backup made. Prompts cha
 Open: (1) confirm and run `python3 context/tools/rewrite_plans.py --apply` with app quit; (2) queued plan
 `ai-agent-architect-fast-track` is NOT yet handled by the script (split only, keep inert); (3) scan `~/CLAUDE` projects and mark
 covered tasks done with points; (4) amend DECISIONS rule 7; (5) check `ticktick_sync` row "Book PL-300 exam" (open task, day moves).
+- **0s (6 Dec 2026):** User: work on a day off or weekend must be tracked and counted. Rest days now track like a manual day off; on-plan minutes score and show in Reports totals. Files: ActivityTracker.cs, ScoreService.cs, ReportData.cs, ScoreServiceScoringTests.cs. Owed: Windows build+tests, Mac install, commit/push. Real data seen read-only: Mac 6 Dec manual row 13:00-18:23 on_plan, score row 0 (day off).

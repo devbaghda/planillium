@@ -5,6 +5,7 @@ going forward; the original Python/Tkinter version is retired.
 
 ## Unreleased
 
+- **Work on a day off or weekend is tracked and counted.** A recurring rest day (such as Sunday) used to record nothing. It now records confident work only, like a manual day off. On-plan minutes on a day off earn points and count in the Reports totals. Off-plan time on a day off is still ignored.
 - **Plans: 60 minutes a day per plan.** The plan prompts (new plan, reformat, Replace remaining) now ask for no task over 60 minutes and no more than 60 minutes of tasks on one day. Longer work is split into parts such as "Name (1/3)".
 - **Mac: Today and Schedule fit one window.** Each plan is a foldable band with its own scrolling box; the boxes share the window height, and the page scrolls only when they cannot fit. On Today, duration, note and Details sit at the right of each task, and TickTick is one band, folded at first. On Schedule, Day off sits in the day's heading line.
 - **Mac: Reports diary rows stay in order while scrolling.** They could appear out of order or repeated.

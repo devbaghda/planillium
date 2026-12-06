@@ -38,6 +38,8 @@ User lives in Milan, moving to Utrecht/Eindhoven; goal a Dutch Digital Transform
 - Settings sections save independently. `dotnet test -c Release` must never reach the real DB (`PLANILLIUM_TESTS`).
 
 ## 7. Still open
+- **0s (6 Dec) Work on day off / weekend counts:** built in shared code (rule 10 amended): rest days track confident work, on-plan
+  minutes score and count in Reports. Mac builds; Windows tests not run, Mac app not installed, not committed. User recalculates 6 Dec score by editing its entry.
 - **0r (3 Dec) Plans rewrite, 60 min/day per plan:** backup `data/backups/pre-planrewrite-2026-12-03/` (verified). Prompts
   (3 templates + Replace remaining) now say max 60 min/task and per day: built. Script
   `context/tools/rewrite_plans.py` dry run PASS (Nl ends 28 May 2027, Claude 5 Jan, AI 19 Feb); APPLIED 3 Dec (plans, queued plan, 4 tasks done +49, Reddit removed, 4 test rows deleted; balance -836). User checked in app: plans right. Then step 7: scan `~/CLAUDE`
@@ -69,3 +71,6 @@ Section 7 owns the order; no other backlog.
 
 ## 9. Environment notes
 TickTick redirect URI `http://localhost:8765/callback` goes in "OAuth redirect URL". Build/verify: `CLAUDE.md`.
+
+## KB export pending
+Do `KB-EXPORT-TASK.md` (Obsidian knowledge base export). Delete this section when done.

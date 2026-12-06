@@ -81,15 +81,9 @@ public sealed class ActivityTracker : IDisposable
     // re-ask about a stretch the review already accounted for.
     private readonly object _dayStateLock = new();
 
-    // Rest-day (recurring day off) status, resolved from the plans once per
-    // calendar day rather than on every poll — the plan files barely change.
-    private DateOnly? _restCheckDate;
-    private bool _restDayToday;
-
     // "Every active plan off today" — recurring exclusion OR a manually-marked day off.
-    // Deliberately separate from _restDayToday: a recurring rest day skips tracking entirely
-    // (see PollOnce), while a manual day off tracks like non-working hours (user, 2026-11-20;
-    // it replaced the 2026-07-17 "keep tracking normally" rule). Re-read every
+    // A recurring rest day and a manual day off both track like non-working hours (user,
+    // 2026-11-20 manual; 2026-12-06 recurring/weekend too). Re-read every
     // FullyOffRecheck so marking/unmarking a day off mid-day takes effect within minutes,
     // not at the next midnight.
     private static readonly TimeSpan FullyOffRecheck = TimeSpan.FromMinutes(2);
@@ -333,30 +327,9 @@ public sealed class ActivityTracker : IDisposable
     }
 
     /// <summary>
-    /// Whether today is a recurring rest day (all active plans exclude this
-    /// weekday). Cached per calendar day so the plan files are read once a
-    /// day, not on every 60-second poll.
-    /// </summary>
-    private bool IsRestDayToday()
-    {
-        var today = DateOnly.FromDateTime(DateTime.Today);
-        lock (_dayStateLock)
-        {
-            if (_restCheckDate != today)
-            {
-                _restCheckDate = today;
-                try { _restDayToday = PlanStore.AllPlansExclude(today); }
-                catch (Exception ex) { Log.Error("ActivityTracker.AllPlansExclude", ex); _restDayToday = false; }
-            }
-            return _restDayToday;
-        }
-    }
-
-    /// <summary>
     /// Whether every active plan is off today — recurring exclusion OR a manually-marked
     /// day off (plan_days_off). Gates the off-plan nag and makes the whole day track like
-    /// non-working hours (PollOnce, user 2026-11-20) — unlike IsRestDayToday, which stops
-    /// tracking altogether. Cached, re-read every FullyOffRecheck; needs a plan_days_off
+    /// non-working hours (PollOnce, user 2026-11-20, recurring days too from 2026-12-06). Cached, re-read every FullyOffRecheck; needs a plan_days_off
     /// read, so it takes PollOnce's already-open connection rather than opening a second one.
     /// </summary>
     private bool IsFullyOffToday(SqliteConnection conn)
@@ -405,8 +378,7 @@ public sealed class ActivityTracker : IDisposable
     /// get true wall-clock behavior.</param>
     public (int Minutes, DateTime Start)? PendingDayGap(Database db, DateTime? asOf = null)
     {
-        if (IsRestDayToday()) return null;
-        // A manual day off tracks like non-working hours: no stretch of it is "unaccounted".
+        // A day off (recurring or manual) tracks like non-working hours: no stretch of it is "unaccounted".
         if (FullyOffForTest is bool forced ? forced : OffTodayOwnConnection()) return null;
         var now = asOf ?? DateTime.Now;
         var diaryStartToday = now.Date + _workStart.ToTimeSpan();
@@ -596,22 +568,6 @@ public sealed class ActivityTracker : IDisposable
     {
         CheckClockOffset();
         var now = DateTime.Now;
-
-        // Rest day (a recurring day off): hold no tracking at all. Behave as
-        // if fully outside the tracked hours — drop any open session without
-        // logging it (that time is the user's own), clear alert/idle state so
-        // nothing fires, and show a "Day off" pill. Nothing is written to the
-        // diary, so days off stay blank instead of full of idle rows.
-        if (IsRestDayToday())
-        {
-            SetSession(null, null, null);
-            _offSince = null; _lastAlert = null;
-            _idleNotified = false; _idleSince = null;
-            _lastPollAt = now;
-            _currentClass = DiaryCategory.DayOff; _currentWindow = "";
-            OnStatus?.Invoke(DiaryCategory.DayOff, "");
-            return;
-        }
 
         var title = ActiveWindowTitle();
         var idleS = IdleSeconds();
