@@ -2,7 +2,7 @@
 
 > Read in full at session start. What is true here; `CLAUDE.md` is how to work, `DECISIONS.md` holds the business
 > rules and lessons. Kept within the Stop hook's character budget; detail goes to `context/` (never compacted).
-> Last updated 3 Dec 2026.
+> Last updated 6 Dec 2026.
 
 ## 1. What this is
 Desktop mentor/accountability app: tracks up to 3 active plans, monitors activity, logs the day, weekly reports.
@@ -12,7 +12,8 @@ User lives in Milan, moving to Utrecht/Eindhoven; goal a Dutch Digital Transform
 - **Shipped, in daily use.** WinUI app `regular/winui/Planillium.App` is THE Windows app; last live rebuild noted
   20 Nov (4144476). Later Windows notes (0j, 0k, 0l) are in open items.
 - **Mac app** (`regular/avalonia/Planillium.Mac/`, shares `Services/`+`Models/` by link) installed in /Applications,
-  real data in `~/Library/Application Support/Planillium`. Installed 30 Nov 17:01 with the 0q one-page build.
+  real data in `~/Library/Application Support/Planillium`. Reinstalled 6 Dec with the day-off work build (0s).
+- Obsidian KB export done 6 Dec (`_intake/Planillium.md` in the vault); updates go to `KB-UPDATES.md`.
 - All Mac work of 30 Nov is committed and pushed. Commit only when the user says "commit".
 - History: `context/todos.md` (dated entries).
 
@@ -49,7 +50,7 @@ User lives in Milan, moving to Utrecht/Eindhoven; goal a Dutch Digital Transform
 - **0q (30 Nov) Mac Today + Schedule on one page:** installed, committed. User, 30 Nov: "all good
   now with the app"; will report new faults. TickTick account states untested. Detail: open items 0q.
 - **0p (30 Nov) Mac doubled rows:** done: fix installed and approved; 26 and 30 Nov cleaned. Committed 30 Nov.
-- **0o (30 Nov) Mac:** calendar installed; Accessibility: see 0p. View covered by 0q's "all good". Offered, undecided: stable signing certificate. Rollback zips in `dist/`.
+- **0o (30 Nov) Mac:** calendar installed; Accessibility: see 0p. View covered by 0q's "all good". Stable signing done 6 Dec (`tools/build-app.sh` signs with the Apple Development identity); next install re-grants Accessibility once, then it sticks. Rollback zips in `dist/`.
 - **0n (29 Nov) Mac vs Windows:** faults 4-7 and white-on-red danger buttons in dark, open, not requested.
 - **0m (26 Nov) Mac blocks log-out:** fix installed; closes after one real log-out.
 - **0l (12 Nov) test run hit real data:** restored/reconstructed; owed: user has not clicked Learned rules > Apply to
@@ -74,5 +75,4 @@ Section 7 owns the order; no other backlog.
 ## 9. Environment notes
 TickTick redirect URI `http://localhost:8765/callback` goes in "OAuth redirect URL". Build/verify: `CLAUDE.md`.
 
-## KB export pending
-Do `KB-EXPORT-TASK.md` (Obsidian knowledge base export). Delete this section when done.
+KB duty: after any change to config, infrastructure, accounts, features, data or rules, append an entry to KB-UPDATES.md in the same pass.

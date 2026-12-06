@@ -130,6 +130,9 @@ public sealed partial class MainWindow : Window
         var pill = new Border { CornerRadius = new CornerRadius(8), Padding = new Thickness(12, 5), HorizontalAlignment = HorizontalAlignment.Left, Background = Ui.Brush("SubtleFillColorSecondaryBrush") };
         var pillRow = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
         pillRow.Children.Add(ActivityDot); pillRow.Children.Add(ActivityText); pill.Child = pillRow;
+        pill.Cursor = new Cursor(StandardCursorType.Hand);
+        ToolTip.SetTip(pill, "Click to pause or resume tracking");
+        pill.PointerPressed += (_, _) => TogglePauseTracking();
         footer.Children.Add(pill); footer.Children.Add(ActivityWindow);
         footer.Children.Add(Chip("BALANCE", ScoreValue, "pts"));
         footer.Children.Add(Chip(null, IncomeValue, null, IncomeLabel));

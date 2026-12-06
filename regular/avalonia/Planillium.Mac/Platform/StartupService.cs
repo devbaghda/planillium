@@ -1,6 +1,8 @@
 namespace Planillium.App.Services;
 
-/// <summary>Mac version: start at login via a LaunchAgent plist in ~/Library/LaunchAgents.</summary>
+/// <summary>Mac version: start at login via a LaunchAgent plist in ~/Library/LaunchAgents. KeepAlive: launchd
+/// restarts the app whenever it exits (crash, kill, Cmd+Q), so tracking and the menu-bar icon stay up.
+/// Switching "start at login" off deletes the plist; stop a running copy with Activity Monitor.</summary>
 public static class StartupService
 {
     private const string Label = "com.planillium.app";
@@ -27,6 +29,8 @@ $@"<?xml version=""1.0"" encoding=""UTF-8""?>
 <key>Label</key><string>{Label}</string>
 <key>ProgramArguments</key><array><string>{Environment.ProcessPath}</string><string>--minimized</string></array>
 <key>RunAtLoad</key><true/>
+<key>KeepAlive</key><true/>
+<key>ThrottleInterval</key><integer>10</integer>
 </dict></plist>
 ");
         }

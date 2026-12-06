@@ -803,3 +803,9 @@ Plans rewrite applied: 3 active plans and queued plan cut to 60 min/day; AI plan
 
 ## 6 Dec 2026
 Day-off work counts (open items 0s): tracker, score and Reports changed in shared files; DECISIONS rule 10 amended; Mac builds, Windows tests not run, not installed or committed.
+
+## 2026-12-06 Stable Mac signing
+`tools/build-app.sh` now signs with the Apple Development identity so Accessibility survives reinstalls. Built in dist/, not yet installed; first install needs one re-grant. Mac-only, no Windows parity.
+
+## 2026-12-06 Mac always-on tray
+KeepAlive in the LaunchAgent; tray click opens window; pause via sidebar pill; Quit item removed. After a rebuild Claude restarts the app itself (pkill; launchd relaunches; never `open`, it would double the instance). Rollback dist/Planillium-previous-1.2.0-pretray.zip.

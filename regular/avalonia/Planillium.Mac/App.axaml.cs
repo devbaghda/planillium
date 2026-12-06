@@ -31,6 +31,8 @@ public partial class App : Application
                 Log.Info($"{AppInfo.DisplayName} (Mac) starting");
                 var win = new Planillium.App.MainWindow();
                 desktop.MainWindow = win;
+                NativeInput.HideDockIcon();
+                win.Opened += (_, _) => NativeInput.HideDockIcon();
                 if (Environment.GetCommandLineArgs().Contains("--minimized")) win.Hide();
             }
             catch (Exception ex)

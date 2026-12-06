@@ -28,8 +28,13 @@ cat > "$APP/Contents/Info.plist" <<PL
 <key>CFBundleShortVersionString</key><string>$VER</string>
 <key>CFBundlePackageType</key><string>APPL</string>
 <key>LSMinimumSystemVersion</key><string>12.0</string>
+<key>LSUIElement</key><true/>
 <key>NSHighResolutionCapable</key><true/>
 </dict></plist>
 PL
-codesign --force --deep --sign - "$APP" >/dev/null 2>&1
+# A stable signing identity keeps the Accessibility permission across reinstalls (macOS ties it to the
+# signature; an ad-hoc signature changes on every build). Fall back to ad-hoc with a warning.
+ID=$(security find-identity -v -p codesigning | awk '/Apple Development|Developer ID Application/ {print $2; exit}')
+if [ -z "$ID" ]; then echo "WARNING: no signing identity found, ad-hoc signing: Accessibility must be re-granted after install" >&2; ID=-; fi
+codesign --force --deep --sign "$ID" "$APP"
 echo "Built $APP (v$VER)"

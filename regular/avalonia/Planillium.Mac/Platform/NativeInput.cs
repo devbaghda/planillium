@@ -19,6 +19,30 @@ internal static class NativeInput
     [DllImport("/usr/lib/libobjc.dylib")] private static extern IntPtr sel_registerName(string name);
     [DllImport("/usr/lib/libobjc.dylib", EntryPoint = "objc_msgSend")] private static extern IntPtr MsgSend(IntPtr target, IntPtr sel);
     [DllImport("/usr/lib/libobjc.dylib", EntryPoint = "objc_msgSend")] private static extern int MsgSendInt(IntPtr target, IntPtr sel);
+    [DllImport("/usr/lib/libobjc.dylib", EntryPoint = "objc_msgSend")] private static extern void MsgSendBool(IntPtr target, IntPtr sel, bool arg);
+    [DllImport("/usr/lib/libobjc.dylib", EntryPoint = "objc_msgSend")] private static extern bool MsgSendBool2(IntPtr target, IntPtr sel, IntPtr arg);
+    [DllImport("/usr/lib/libobjc.dylib", EntryPoint = "objc_msgSend")] private static extern bool MsgSendSetLong(IntPtr target, IntPtr sel, long arg);
+
+    /// <summary>Menu-bar-only app: no Dock icon. Info.plist LSUIElement is not enough, because Avalonia
+    /// switches the process to a regular app at start-up; this sets it back (NSApplicationActivationPolicyAccessory = 1).</summary>
+    /// <summary>A menu-bar-only app is not frontmost by itself: without this, Show()/Activate() leave the window behind other apps.</summary>
+    internal static void BringToFront()
+    {
+        try
+        {
+            var app = MsgSend(objc_getClass("NSApplication"), sel_registerName("sharedApplication"));
+            MsgSendBool(app, sel_registerName("activateIgnoringOtherApps:"), true);   // before macOS 14
+            if (MsgSendBool2(app, sel_registerName("respondsToSelector:"), sel_registerName("activate")))
+                MsgSend(app, sel_registerName("activate"));                           // macOS 14 and later
+        }
+        catch (Exception ex) { Log.Error("NativeInput.BringToFront", ex); }
+    }
+
+    internal static void HideDockIcon()
+    {
+        try { MsgSendSetLong(MsgSend(objc_getClass("NSApplication"), sel_registerName("sharedApplication")), sel_registerName("setActivationPolicy:"), 1); }
+        catch (Exception ex) { Log.Error("NativeInput.HideDockIcon", ex); }
+    }
 
     private readonly record struct FrontApp(int Pid, string? Name, string? BundleId);
 

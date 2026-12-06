@@ -228,7 +228,7 @@ public sealed partial class ReportsPage
     /// <see cref="LabelColumnWidth"/> (2026-11-05): thirteen columns, four of them money, do not fit the
     /// card at 1180px otherwise and the user asked for no sideways scrolling. The longest label
     /// ("Thu 05.11" + "Day off", or a month name) needs ~100px.</summary>
-    private const double TableLabelWidth = 130;
+    private const double TableLabelWidth = 110;
 
     /// <summary>2026-11-05 (user): every column of the Day/Week/Month/Year tables has one fixed width,
     /// the same in all four periods (so switching period never moves a column), and every figure and its
@@ -239,11 +239,11 @@ public sealed partial class ReportsPage
     {
         0 => TableLabelWidth,
         1 => 44,                                   // Tasks "25/28"
-        <= 6 => 56,                                // the five category columns
+        <= 6 => 52,                                // the five category columns
         7 => 56,                                   // Total
         8 => 40,                                   // Score
         9 => 48,                                   // Paid hours
-        _ => 72,                                   // money
+        _ => 100,                                  // money (Mac font: "-€28,660.55" needs ~90px)
     };
 
     /// <summary>2026-11-05 (user: "horizontal scroll only if no other option"): columns are proportional
@@ -253,13 +253,13 @@ public sealed partial class ReportsPage
 
     private static double TableColumnMin(int column) => column switch
     {
-        0 => 90,
+        0 => 84,
         1 => 40,
-        <= 6 => 50,
-        7 => 48,
+        <= 6 => 46,
+        7 => 46,
         8 => 36,
         9 => 42,
-        _ => 66,
+        _ => 92,
     };
 
     private static double TableMinWidth(int columns) =>

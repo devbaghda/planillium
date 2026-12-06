@@ -21,3 +21,13 @@ All these requests said "Mac" when made, so confirm each one when porting starts
 Mac-only faults, or the Mac catching up with Windows: app names, screen lock, quit/log-out, page bottom cut off,
 date icon, pie colour, opacity, field captions (30 Nov), compact calendar (30 Nov), doubled diary rows (30 Nov),
 diary rows out of order while scrolling (30 Nov; Avalonia list reuse, Windows diary not checked), Mac browsers DuckDuckGo/Arc/Vivaldi/Orion/Zen added at startup (3 Dec; Windows list unchanged), empty TextBox.Text never null (3 Dec), plan prompts' 60-min rule is in the shared files and already applies on Windows (3 Dec; WinUI already returns "").
+
+- 2026-12-06 Reports tables (Day/Week/Month/Year): money columns widened (72->100, min 66->92), label 130->110, categories 56->52, so Mac fonts do not clip "-€28,660.55". Windows font is narrower: check before copying. File ReportsPage.Tables.cs.
+
+- 2026-12-06 Menu-bar icon has no menu: one click opens the window. Pause/Resume tracking = click the status pill in the sidebar. Tray "Quit" removed. LaunchAgent has KeepAlive (relaunch after Cmd+Q/kill). Windows: tray menu and Quit unchanged. Files MainWindow.Tray.cs, MainWindow.cs, StartupService.cs.
+
+- 2026-12-06 Mac: no Dock icon (LSUIElement in tools/build-app.sh Info.plist). Windows: n/a.
+
+- 2026-12-06 Mac: Dock icon hidden also at runtime (NativeInput.HideDockIcon, activation policy Accessory): Info.plist LSUIElement alone is overridden by Avalonia. Windows: n/a.
+
+- 2026-12-06 Mac tray: Avalonia macOS TrayIcon never raises Clicked; an empty NativeMenu with Opening handler is the one-click event (MainWindow.Tray.cs). Windows: Clicked works there.

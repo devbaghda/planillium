@@ -7,21 +7,16 @@ namespace Planillium.App;
 public sealed partial class MainWindow
 {
     private TrayIcon? _tray;
-    private NativeMenuItem? _pauseTrackingItem;
     private bool _trackingPaused;
 
     private void InitTray()
     {
         try
         {
-            var open = new NativeMenuItem($"Open {AppInfo.DisplayName}");
-            open.Click += (_, _) => ShowFromTray();
-            _pauseTrackingItem = new NativeMenuItem("Pause tracking");
-            _pauseTrackingItem.Click += (_, _) => TogglePauseTracking();
-            var quit = new NativeMenuItem("Quit (stops tracking)");
-            quit.Click += (_, _) => { _reallyClose = true; Close(); (Application.Current?.ApplicationLifetime as Avalonia.Controls.ApplicationLifetimes.IClassicDesktopStyleApplicationLifetime)?.Shutdown(); };
+            // Avalonia's macOS tray icon never raises Clicked (its status item only knows menus). An empty
+            // menu opens nothing visible, but menuWillOpen still fires: that is the one-click event.
             var menu = new NativeMenu();
-            menu.Items.Add(open); menu.Items.Add(_pauseTrackingItem); menu.Items.Add(new NativeMenuItemSeparator()); menu.Items.Add(quit);
+            menu.Opening += (_, _) => ShowFromTray();
             _tray = new TrayIcon { ToolTipText = AppInfo.DisplayName, Menu = menu, Icon = LoadTrayIcon(NotificationCenter.HasUnread), IsVisible = true };
             _tray.Clicked += (_, _) => ShowFromTray();
             NotificationCenter.UnreadChanged += OnUnreadChanged;
@@ -66,14 +61,13 @@ public sealed partial class MainWindow
         _tray?.Dispose();
     }
 
+    /// <summary>Called by a click on the status pill in the sidebar (the tray icon has no menu: one click opens the window).</summary>
     private void TogglePauseTracking()
     {
-        if (_pauseTrackingItem is null) return;
         if (Tracker is { Running: true })
         {
             Tracker.Stop();
             _trackingPaused = true;
-            _pauseTrackingItem.Header = "Resume tracking";
             ActivityText.Text = "Paused";
             ActivityDot.Fill = Ui.Brush(CategoryStyle.BrushKey(DiaryCategory.Neutral));
             ActivityWindow.Text = "";
@@ -82,18 +76,25 @@ public sealed partial class MainWindow
         {
             _trackingPaused = false;
             StartTracker();
-            _pauseTrackingItem.Header = "Pause tracking";
         }
         RaiseTrackingStateChanged();
     }
 
     public void HideToTray() => Hide();
 
+    // The tray click arrives while the menu is still tracking; activation then is ignored. Repeat once it closes.
+    private void DelayedFront()
+    {
+        var t = new Avalonia.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(250) };
+        t.Tick += (_, _) => { t.Stop(); Activate(); NativeInput.BringToFront(); };
+        t.Start();
+    }
+
     private void ShowFromTray()
     {
         _dq.TryEnqueue(() =>
         {
-            try { Show(); if (WindowState == WindowState.Minimized) WindowState = WindowState.Normal; Activate(); }
+            try { Log.Info("ShowFromTray"); Show(); if (WindowState == WindowState.Minimized) WindowState = WindowState.Normal; Activate(); NativeInput.BringToFront(); DelayedFront(); }
             catch (Exception ex) { Log.Error("MainWindow.ShowFromTray", ex); }
         });
     }
