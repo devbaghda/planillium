@@ -82,11 +82,20 @@ public sealed partial class MainWindow
 
     public void HideToTray() => Hide();
 
+    /// <summary>Activates the open pop-up if there is one. Activating this window instead would raise it
+    /// over its own pop-up, which then looks closed until the window is clicked.</summary>
+    internal void ActivateFront()
+    {
+        Window front = this;
+        while (front.OwnedWindows.LastOrDefault(w => w.IsVisible) is { } child) front = child;
+        front.Activate();
+    }
+
     // The tray click arrives while the menu is still tracking; activation then is ignored. Repeat once it closes.
     private void DelayedFront()
     {
         var t = new Avalonia.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(250) };
-        t.Tick += (_, _) => { t.Stop(); Activate(); NativeInput.BringToFront(); };
+        t.Tick += (_, _) => { t.Stop(); ActivateFront(); NativeInput.BringToFront(); };
         t.Start();
     }
 
@@ -94,7 +103,7 @@ public sealed partial class MainWindow
     {
         _dq.TryEnqueue(() =>
         {
-            try { Log.Info("ShowFromTray"); Show(); if (WindowState == WindowState.Minimized) WindowState = WindowState.Normal; Activate(); NativeInput.BringToFront(); DelayedFront(); }
+            try { Log.Info("ShowFromTray"); Show(); if (WindowState == WindowState.Minimized) WindowState = WindowState.Normal; ActivateFront(); NativeInput.BringToFront(); DelayedFront(); }
             catch (Exception ex) { Log.Error("MainWindow.ShowFromTray", ex); }
         });
     }

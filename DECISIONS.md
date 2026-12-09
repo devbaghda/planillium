@@ -271,6 +271,7 @@
     the old 300-row cap on search / All-time results was dropped because it contradicted Show all.
     What counts as an "app" (odd entries like "74% complete") is NOT decided: nothing is filtered
     out, no stored data changed -- see `context/todos.md` 2026-10-27 G2.
+    **Amended 2026-12-08 (user, Mac):** search stays on the day shown; only "All time" widens it.
 19. **Bulk marking + learned rules (G3+G9, user decisions 2026-10-28, walkthrough approved as drawn).**
     (a) Bulk Mark applies to ALL matches of the current filter, behind a confirm dialog showing
     counts filled / overwritten / unchanged; overwriting existing values is allowed. (b) Every data

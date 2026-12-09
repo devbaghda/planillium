@@ -182,7 +182,7 @@ The diary's Category, App, Page and Tag filters are tick-lists: tick several to 
 
 In the App filter, entries that are just a window title with no dash (for example "74% complete") are gathered under one entry, "Other", listed last; choosing it shows exactly those rows. Real program names stay individual.
 
-Each of those four filter lists starts with a "-" entry: tick it to see the entries that have no value for that field (never categorized, no tag, no page, no app). It combines with the other ticks and filters. Next to the search box, a chooser sets which field the search looks in: All fields (the default), App, Page, Description, Category or Tag.
+Each of those four filter lists starts with a "-" entry: tick it to see the entries that have no value for that field (never categorized, no tag, no page, no app). It combines with the other ticks and filters. Next to the search box, a chooser sets which field the search looks in: All fields (the default), App, Page, Description, Category or Tag. On the Mac, search looks only at the day shown; tick "All time" to search every day kept. After you save an edit or a split, the list stays where it was.
 
 **Marking many rows at once.** Two menus above the list, "Set category" (on-plan, off-plan, paid, neutral, idle) and "Set tag" (every tag, or Clear tag), work on every entry that matches your current filters and search — not only the ones loaded on screen. If you tick some rows, they work on the ticked rows only; the line next to "Select all" says which. Before anything changes, a dialog shows how many rows have no value yet (will be filled), how many have another value (will be overwritten), how many already have it (unchanged), and the total; "Mark N rows" goes ahead, Cancel changes nothing. A backup copy of your data is saved first (the data folder's `backups` subfolder keeps the last 5, plus the first backup of each of the last 14 days). Afterwards a message says "Marked N rows as X" with an Undo button. Settings ▸ Change history lists your last 20 bulk changes (kept 30 days), each with its own Undo. Undo puts every row back exactly as it was before that change; rows you changed since (edited, split, re-marked or deleted) are left alone and the message says how many. Marking paid or idle teaches nothing. Rows that no longer match your filters after marking leave the list (the message counts them); your ticks stay until you change them. Marking on-plan, off-plan or neutral on rows you ticked also teaches the tracker each row's app or page as a keyword; marking all matches without ticking teaches no keywords. Undo forgets the keywords that change taught — keywords you already had are kept, and so is any you changed since in Settings ▸ Learned rules. Each backup is a full copy of your data, including your diary's full window titles, so keep the data folder private.
 
@@ -251,7 +251,7 @@ These settings can be adjusted from the app’s Settings area.
 Any toast notification the app raises (a reminder, a "welcome back" prompt, the evening review)
 leaves the tray icon showing a small red dot until you actually bring the app window to the front —
 so a prompt that fired while you were away, or while the window was hidden in the tray, isn't lost
-track of. Opening the app clears the dot, the same way most other tray-icon badges work.
+track of. Opening the app clears the dot, the same way most other tray-icon badges work. On the Mac, "While you were away" comes back after you answer one check-in, until none are left; Close drops the rest.
 
 ## Data and privacy
 

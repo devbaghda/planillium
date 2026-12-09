@@ -5,6 +5,12 @@ going forward; the original Python/Tkinter version is retired.
 
 ## Unreleased
 
+- **Mac: Telegram chats are recognised by name.** The Diary used to show only your account for every chat; it now shows the open chat.
+- **Mac: starts hidden at login again.** Only the menu-bar icon appears; the first-ever run still opens the window.
+- **Mac: a pop-up opened from the menu-bar icon stays in front.** The main window used to cover it at once, until you clicked the window.
+- **Mac: diary search stays on the day shown.** It used to search the whole history by itself; tick "All time" for that.
+- **Mac: several missed check-ins can be answered in a row.** "While you were away" comes back with the remaining entries after each one, and shows each away period's times.
+- **Mac: saving an edited or split diary row keeps your place** in the list and on the page.
 - **Work on a day off or weekend is tracked and counted.** A recurring rest day (such as Sunday) used to record nothing. It now records confident work only, like a manual day off. On-plan minutes on a day off earn points and count in the Reports totals. Off-plan time on a day off is still ignored.
 - **Plans: 60 minutes a day per plan.** The plan prompts (new plan, reformat, Replace remaining) now ask for no task over 60 minutes and no more than 60 minutes of tasks on one day. Longer work is split into parts such as "Name (1/3)".
 - **Mac: Today and Schedule fit one window.** Each plan is a foldable band with its own scrolling box; the boxes share the window height, and the page scrolls only when they cannot fit. On Today, duration, note and Details sit at the right of each task, and TickTick is one band, folded at first. On Schedule, Day off sits in the day's heading line.

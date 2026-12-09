@@ -264,3 +264,8 @@ Open: (1) confirm and run `python3 context/tools/rewrite_plans.py --apply` with 
 covered tasks done with points; (4) amend DECISIONS rule 7; (5) check `ticktick_sync` row "Book PL-300 exam" (open task, day moves).
 - **0s (6 Dec 2026):** User: work on a day off or weekend must be tracked and counted. Rest days now track like a manual day off; on-plan minutes score and show in Reports totals. Files: ActivityTracker.cs, ScoreService.cs, ReportData.cs, ScoreServiceScoringTests.cs. Owed: Windows build+tests, Mac install, commit/push. Real data seen read-only: Mac 6 Dec manual row 13:00-18:23 on_plan, score row 0 (day off).
 - **0s Windows part (6 Dec 2026):** Source is done (shared files, fbd8173; comment-only edits in both ReviewDialog.cs uncommitted). Claude builds Windows later on request: `dotnet build -p:Platform=x64 -c Debug -warnaserror --no-incremental` then `dotnet test --no-build`, rebuild the live exe, then verify: (1) rest day/weekend records only confident on-plan or paid-tag work, idle never; (2) day-off on-plan minutes score; (3) Reports totals and Time by app include on-plan and paid rows of day-off dates. Tests not run on any platform yet.
+
+## 0t (8 Dec 2026) Mac: four user reports
+Items 1 (search scope), 3 (recap loses other check-ins), 4 (scroll after save): fixed, see todos 2026-12-08. Installed; commit owed.
+Item 2 (pop-up hides) fixed: tray reopen activated the main window over its own pop-up; see todos 2026-12-08.
+`--minimized` fixed too. Installed 8 Dec; commit owed.

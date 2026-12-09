@@ -8,7 +8,7 @@ namespace Planillium.App.Services;
 /// "Accessibility" permission; without it nothing is recorded (never a crash).
 /// The raw title is shaped like a Windows one by <see cref="MacWindowTitle"/>.
 /// </summary>
-internal static class NativeInput
+internal static partial class NativeInput
 {
     private const string AppServices = "/System/Library/Frameworks/ApplicationServices.framework/ApplicationServices";
     private const string CoreFoundation = "/System/Library/Frameworks/CoreFoundation.framework/CoreFoundation";
@@ -171,6 +171,8 @@ internal static class NativeInput
                 title = Str(t);
                 if (t != IntPtr.Zero) CFRelease(t);
             }
+            if (front.BundleId == TelegramBundle && win != IntPtr.Zero)
+                title = TelegramChatName(win) ?? title;
             var raw = MacWindowTitle.Compose(title, front.Name, front.BundleId, processName);
             return new ForegroundWindowInfo(raw, (uint)pid);
         }

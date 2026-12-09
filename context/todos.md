@@ -809,3 +809,12 @@ Day-off work counts (open items 0s): tracker, score and Reports changed in share
 
 ## 2026-12-06 Mac always-on tray
 KeepAlive in the LaunchAgent; tray click opens window; pause via sidebar pill; Quit item removed. After a rebuild Claude restarts the app itself (pkill; launchd relaunches; never `open`, it would double the instance). Rollback dist/Planillium-previous-1.2.0-pretray.zip.
+
+## 2026-12-08 Mac diary search, recap, scroll (open items 0t)
+Built and checked in a scratch instance: search on the day shown (3 hits vs 8 with All time); scroll kept after the save re-render (same offsets and rows); recap returns after each check-in until none are left. Not installed, not committed. Popup-hiding report not reproduced.
+
+Later: popup hiding reproduced with a real menu-bar click (window closed, then a notice). `ShowFromTray`/`DelayedFront`/`PromptRouter` now call `ActivateFront()`. Window order: old code main above recap, new code recap above main, also after a second click.
+
+Same day: `--minimized` fixed (MainWindow is not given to the lifetime; `StartTrackingOnce`). Scratch: no window, tracking and a diary row, icon click opens window and recap on top, first run still opens. Installed; backup `dist/Planillium-previous-1.2.0-a3b438d-prepopup.zip`; running hidden.
+
+2026-12-09 Mac: Telegram chat titles not recognised. Cause: window title is the account, not the chat. Fix: chat name read from the header button's accessibility description (`Platform/NativeInput.Telegram.cs`). Strict Mac build clean; NOT yet installed or seen live (needs `tools/build-app.sh` + reinstall).

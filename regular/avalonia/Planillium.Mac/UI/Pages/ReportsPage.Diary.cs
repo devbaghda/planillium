@@ -192,7 +192,7 @@ public sealed partial class ReportsPage
         // Same query RenderDiaryResults runs; the live-refresh tick also uses it to see whether
         // anything changed before rebuilding (G5).
         List<ReportData.DiaryEntry> QueryDiaryRows() =>
-            _diarySearch.Trim().Length > 0 || _diaryAllTime
+            _diaryAllTime
                 ? ReportData.DiaryInRange(today.AddDays(-ConfigService.DiaryRetentionDays()), today)
                 : ReportData.DiaryInRange(_diaryDate, _diaryDate);
         long? lastRowsSignature = null;
@@ -203,11 +203,9 @@ public sealed partial class ReportsPage
             ReleaseDroppedTree();
             var q = _diarySearch.Trim();
             var searching = q.Length > 0;
-            // "All time" (2026-07-23) reuses exactly the wide range free-text search already
-            // used, just without requiring a search term — so a filter combo alone (e.g. "just
-            // show me every Telegram/Liza Ponomarenko entry") can scope past the single day the
-            // date nav is showing.
-            var wideRange = searching || _diaryAllTime;
+            // Search and filters stay on the day the date nav shows; only "All time" widens them
+            // (2026-12-08 user report: a search must not jump to the whole history by itself).
+            var wideRange = _diaryAllTime;
             // Matches the date-picker's own MinDate and Database.PruneAndRollupDiary's
             // actual cutoff (rows older than today − N are pruned, so today − N is the
             // oldest day still genuinely present) — this used to be one day short,
@@ -326,8 +324,8 @@ public sealed partial class ReportsPage
             {
                 diaryResults.Children.Add(Dim(wideRange
                     ? $"No entries match your search/filters in the last {ConfigService.DiaryRetentionDays()} days."
-                    : filtersActive
-                        ? "No entries match the selected filter(s) on this day."
+                    : filtersActive || searching
+                        ? "No entries match your search/filters on this day."
                         : (_diaryDate == today
                             // The window is configurable (Settings ▸ Hours), so this sentence
                             // has to read it rather than restate the old hardcoded 06:00–20:00
@@ -512,7 +510,7 @@ public sealed partial class ReportsPage
     {
         var searchBox = new TextBox
         {
-            PlaceholderText = $"Search the last {ConfigService.DiaryRetentionDays()} days' diary…",
+            PlaceholderText = "Search the diary (tick All time to search every day)…",
             Text = _diarySearch,
         };
         // Placeholder text alone isn't exposed to screen readers as an accessible
@@ -678,7 +676,7 @@ public sealed partial class ReportsPage
         // collapse its Star column instead of sizing sensibly.
         // Widened from 820 (2026-07-23) — the App/Page column split added ~130px of row width.
         var diaryResults = new StackPanel { Spacing = 0, MinWidth = DiaryListWidth };
-        var diaryScroller = new ScrollViewer
+        var diaryScroller = _diaryScroller = new ScrollViewer
         {
             MaxHeight = 520,
             // Back to Auto (2026-08-13 report: "remove the horizontal scroll bar") — Visible was
@@ -700,6 +698,20 @@ public sealed partial class ReportsPage
             diaryResults.Width = Math.Max(DiaryCardWidth, e.NewSize.Width);
         Body.Children.Add(diaryScroller);
         return diaryResults;
+    }
+
+    private ScrollViewer? _diaryScroller;
+
+    /// <summary>Full rebuild after Edit/Split that leaves both the page and the diary list where they
+    /// were, so the next row to edit is still on screen.</summary>
+    private void RenderKeepingScroll()
+    {
+        var pageY = RootScroller.VerticalOffset;
+        var diaryY = _diaryScroller?.VerticalOffset ?? 0;
+        Render();
+        RootScroller.UpdateLayout();
+        _diaryScroller?.ChangeView(null, diaryY, null);
+        RootScroller.ChangeView(null, pageY, null);
     }
 
     /// <summary>Lazily creates the search-input debounce timer once, reused across renders
@@ -743,13 +755,9 @@ public sealed partial class ReportsPage
     private Grid DiaryHeader()
     {
         var today = DateOnly.FromDateTime(DateTime.Today);
-        var searching = _diarySearch.Trim().Length > 0;
-        // Date nav is meaningless once the list spans more than the one day it controls —
-        // either from a free-text search (always wide) or the "All time" filter toggle.
-        var wideMode = searching || _diaryAllTime;
-        var caption = searching
-            ? $"TIME DIARY · SEARCH (LAST {ConfigService.DiaryRetentionDays()} DAYS)"
-            : _diaryAllTime
+        // Date nav is meaningless once the list spans more than the one day it controls.
+        var wideMode = _diaryAllTime;
+        var caption = _diaryAllTime
                 ? $"TIME DIARY · ALL TIME (LAST {ConfigService.DiaryRetentionDays()} DAYS)"
                 : "TIME DIARY";
 
@@ -1073,8 +1081,8 @@ public sealed partial class ReportsPage
             edit.Click += async (_, _) =>
             {
                 var ok = await Dialogs.EditDiaryEntryDialog.ShowAsync(XamlRoot, id, date, start, end, dur, cat, desc, tag);
-                if (ok == true) Render();
-                else if (ok == false) { Render(); SaveErrorBar.IsOpen = true; }
+                if (ok == true) RenderKeepingScroll();
+                else if (ok == false) { RenderKeepingScroll(); SaveErrorBar.IsOpen = true; }
             };
             var split = new Button
             {
@@ -1088,8 +1096,8 @@ public sealed partial class ReportsPage
             split.Click += async (_, _) =>
             {
                 var ok = await Dialogs.SplitDiaryEntryDialog.ShowAsync(XamlRoot, id, date, start, end, dur, cat, window, desc, tag);
-                if (ok == true) Render();
-                else if (ok == false) { Render(); SaveErrorBar.IsOpen = true; }
+                if (ok == true) RenderKeepingScroll();
+                else if (ok == false) { RenderKeepingScroll(); SaveErrorBar.IsOpen = true; }
             };
             Grid.SetColumn(time, 1);
             Grid.SetColumn(catText, 2);

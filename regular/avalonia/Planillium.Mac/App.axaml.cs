@@ -30,10 +30,14 @@ public partial class App : Application
                 _ = AppPaths.Root;
                 Log.Info($"{AppInfo.DisplayName} (Mac) starting");
                 var win = new Planillium.App.MainWindow();
-                desktop.MainWindow = win;
                 NativeInput.HideDockIcon();
                 win.Opened += (_, _) => NativeInput.HideDockIcon();
-                if (Environment.GetCommandLineArgs().Contains("--minimized")) win.Hide();
+                // The lifetime shows whatever is set as MainWindow, so hiding it here would not hold. A first
+                // run still opens the window: the name and tracking notice must be seen.
+                if (Environment.GetCommandLineArgs().Contains("--minimized") && !Planillium.App.Dialogs.NameSetupDialog.ShouldShow())
+                    win.StartTrackingOnce();
+                else
+                    desktop.MainWindow = win;
             }
             catch (Exception ex)
             {

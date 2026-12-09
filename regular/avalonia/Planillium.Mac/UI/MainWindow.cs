@@ -64,15 +64,8 @@ public sealed partial class MainWindow : Window
         InitTray();
         StartLockWatcher();
 
-        // Avalonia raises Opened on every Show(), so also on each reopen from the menu bar. Tracking starts
-        // once: a second tracker writes every diary row again.
-        var trackingInitialised = false;
-        Opened += (_, _) =>
-        {
-            if (trackingInitialised) return;
-            trackingInitialised = true;
-            _ = InitTrackingAsync();
-        };
+        // Avalonia raises Opened on every Show(), so also on each reopen from the menu bar.
+        Opened += (_, _) => StartTrackingOnce();
         Opened += (_, _) => SetOpacityPercent(StateService.Load().Opacity);
         Activated += (_, _) => CheckPendingNotifications();
         Closing += (_, e) =>
@@ -92,6 +85,17 @@ public sealed partial class MainWindow : Window
             _eodTimer?.Dispose(); _kickoffTimer?.Dispose(); _lateDayReminderTimer?.Dispose();
             _diaryPruneTimer?.Dispose(); _dayChangeTimer?.Dispose();
         };
+    }
+
+    private bool _trackingInitialised;
+
+    /// <summary>Once only: a second tracker writes every diary row again. Called on first show, or
+    /// directly by a start straight to the menu bar, where the window is not shown.</summary>
+    public void StartTrackingOnce()
+    {
+        if (_trackingInitialised) return;
+        _trackingInitialised = true;
+        _ = InitTrackingAsync();
     }
 
     public void ApplyTheme(string? theme)
@@ -225,6 +229,24 @@ public sealed partial class MainWindow : Window
     /// <summary>True when the window is something the user can currently see (not hidden to the menu bar, not minimised).</summary>
     public bool IsOnScreen() => IsVisible && WindowState != WindowState.Minimized;
 
+    /// <summary>The away period a check-in notification is about, or null for any other notification.</summary>
+    internal static (int Minutes, DateTime Start)? IdleGap(IDictionary<string, string> args) =>
+        args.TryGetValue(ToastArgs.Mins, out var m) && int.TryParse(m, out var mins) &&
+        args.TryGetValue(ToastArgs.Start, out var s) &&
+        DateTime.TryParse(s, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out var start)
+            ? (mins, start) : null;
+
+    internal bool IsIdleGapAnswered(IDictionary<string, string> args)
+    {
+        if (IdleGap(args) is not { } gap) return false;
+        try
+        {
+            using var conn = AppPaths.OpenConnection();
+            return !DiaryWriter.HasIdlePlaceholder(conn, gap.Start, gap.Start.AddMinutes(gap.Minutes));
+        }
+        catch (Exception ex) { Log.Error("IsIdleGapAnswered", ex); return false; }
+    }
+
     internal async Task HandleNotificationActivation(string action, IDictionary<string, string> args)
     {
         ShowFromTray();
@@ -234,19 +256,8 @@ public sealed partial class MainWindow : Window
                 await KickoffDialog.ShowAsync(this);
                 break;
             case ToastArgs.IdleReturn:
-                if (args.TryGetValue(ToastArgs.Mins, out var minsStr) && int.TryParse(minsStr, out var mins) &&
-                    args.TryGetValue(ToastArgs.Start, out var startStr) &&
-                    DateTime.TryParse(startStr, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out var start))
-                {
-                    var alreadyAnswered = false;
-                    try
-                    {
-                        using var conn = AppPaths.OpenConnection();
-                        alreadyAnswered = !DiaryWriter.HasIdlePlaceholder(conn, start, start.AddMinutes(mins));
-                    }
-                    catch (Exception ex) { Log.Error("HandleNotificationActivation.HasIdlePlaceholder", ex); }
-                    if (!alreadyAnswered) await IdleReturnDialog.ShowAsync(this, mins, start);
-                }
+                if (IdleGap(args) is { } gap && !IsIdleGapAnswered(args))
+                    await IdleReturnDialog.ShowAsync(this, gap.Minutes, gap.Start);
                 break;
             case ToastArgs.Review:
                 await ReviewDialog.ShowAsync(this);

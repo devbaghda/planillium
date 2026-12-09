@@ -23,14 +23,29 @@ public static class PendingNotificationsDialog
         [ToastArgs.Review] = "Review day",
     };
 
+    /// <summary>Shows the recap; after each action it comes back with the entries still left, so
+    /// several missed check-ins can be answered in a row. Close drops the rest.</summary>
     public static async Task ShowAsync(MainWindow window, List<PendingNotification> items)
     {
-        if (items.Count == 0) return;
+        while (items.Count > 0)
+        {
+            if (await ShowOnceAsync(window, items) is not { } picked) return;
+            try { await window.HandleNotificationActivation(picked.Args[ToastArgs.Action], picked.Args); }
+            catch (Exception ex) { Log.Error("PendingNotificationsDialog action dispatch", ex); }
+            // Only entries that still have something to do are worth coming back for.
+            items = items.Where(i => i != picked && HasAction(i) && !window.IsIdleGapAnswered(i.Args)).ToList();
+        }
+    }
 
+    private static bool HasAction(PendingNotification item) =>
+        item.Args.TryGetValue(ToastArgs.Action, out var action) && ActionLabels.ContainsKey(action);
+
+    /// <returns>The entry whose action button was pressed, or null when closed.</returns>
+    private static async Task<PendingNotification?> ShowOnceAsync(MainWindow window, List<PendingNotification> items)
+    {
         var panel = new StackPanel { Spacing = 12 };
         ContentDialog dialog = null!;
-        string? runAction = null;
-        IDictionary<string, string>? runArgs = null;
+        PendingNotification? picked = null;
 
         // Oldest first — reads like a short timeline of what happened while you were away,
         // rather than a most-recent-first log.
@@ -48,7 +63,10 @@ public static class PendingNotificationsDialog
             });
             row.Children.Add(new TextBlock
             {
-                Text = item.Message,
+                // Several check-ins read the same; the gap's own times tell them apart.
+                Text = MainWindow.IdleGap(item.Args) is { } gap
+                    ? $"Away {gap.Start.ToIsoTimeOfDay()}–{gap.Start.AddMinutes(gap.Minutes).ToIsoTimeOfDay()}. {item.Message}"
+                    : item.Message,
                 TextWrapping = TextWrapping.Wrap,
                 Foreground = Ui.Brush("TextFillColorSecondaryBrush"),
             });
@@ -64,8 +82,7 @@ public static class PendingNotificationsDialog
                 var actBtn = new Button { Content = label, Margin = new Thickness(0, 4, 0, 0) };
                 actBtn.Click += (_, _) =>
                 {
-                    runAction = action;
-                    runArgs = item.Args;
+                    picked = item;
                     dialog.Hide();
                 };
                 row.Children.Add(actBtn);
@@ -79,11 +96,6 @@ public static class PendingNotificationsDialog
             new ScrollViewer { Content = panel, MaxHeight = 360 }, closeButtonText: "Close");
 
         await DialogGate.ShowAsync(dialog);
-
-        if (runAction is { } a && runArgs is { } args)
-        {
-            try { await window.HandleNotificationActivation(a, args); }
-            catch (Exception ex) { Log.Error("PendingNotificationsDialog action dispatch", ex); }
-        }
+        return picked;
     }
 }

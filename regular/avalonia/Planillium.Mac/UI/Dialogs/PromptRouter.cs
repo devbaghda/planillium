@@ -27,7 +27,7 @@ internal static class PromptRouter
             // could still be buried behind whatever's actually in front.
             // Bring it forward so the dialog that's about to open isn't
             // opening unseen behind another app.
-            window.Activate();
+            window.ActivateFront();
             await showDialog();
             return;
         }

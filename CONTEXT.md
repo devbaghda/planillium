@@ -2,7 +2,7 @@
 
 > Read in full at session start. What is true here; `CLAUDE.md` is how to work, `DECISIONS.md` holds the business
 > rules and lessons. Kept within the Stop hook's character budget; detail goes to `context/` (never compacted).
-> Last updated 6 Dec 2026.
+> Last updated 8 Dec 2026.
 
 ## 1. What this is
 Desktop mentor/accountability app: tracks up to 3 active plans, monitors activity, logs the day, weekly reports.
@@ -39,6 +39,7 @@ User lives in Milan, moving to Utrecht/Eindhoven; goal a Dutch Digital Transform
 - Settings sections save independently. `dotnet test -c Release` must never reach the real DB (`PLANILLIUM_TESTS`).
 
 ## 7. Still open
+- **0t (8 Dec) Mac four reports + start-hidden:** fixed, checked in scratch, installed 8 Dec; NOT committed (commit when the user says so). Same day: user keeps live day score counting open tasks as missed.
 - **0s (6 Dec) Work on day off / weekend counts:** built in shared code (rule 10 amended): rest days track confident work, on-plan
   minutes score and count in Reports. Committed fbd8173, Mac installed.
   **Owed (Claude does it when the user asks for the Windows build):** strict build + `dotnet test --no-build` (day-off score test changed),

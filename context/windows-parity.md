@@ -31,3 +31,11 @@ diary rows out of order while scrolling (30 Nov; Avalonia list reuse, Windows di
 - 2026-12-06 Mac: Dock icon hidden also at runtime (NativeInput.HideDockIcon, activation policy Accessory): Info.plist LSUIElement alone is overridden by Avalonia. Windows: n/a.
 
 - 2026-12-06 Mac tray: Avalonia macOS TrayIcon never raises Clicked; an empty NativeMenu with Opening handler is the one-click event (MainWindow.Tray.cs). Windows: Clicked works there.
+
+- 2026-12-08 TO PORT: diary search stays on the shown day (All time widens); "While you were away" re-opens with the remaining entries and shows each away period; Edit/Split keeps page and diary scroll. Files ReportsPage.Diary.cs, PendingNotificationsDialog.cs, MainWindow.cs.
+
+- 2026-12-08 Mac pop-up covered by main window on tray reopen (`ActivateFront`). Windows: n/a (dialogs are inside the window).
+
+- 2026-12-08 Mac `--minimized` now really starts hidden. Windows: has its own start-minimised path; not checked.
+
+- 2026-12-09 Mac Telegram chat titles: native Telegram's window title is the account ("Telegram @ name"), so the chat name is read from the chat header button (`NativeInput.Telegram.cs`). Windows: n/a (title holds the chat).
