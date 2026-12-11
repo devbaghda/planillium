@@ -197,6 +197,8 @@ internal static partial class NativeInput
             }
             if (front.BundleId == TelegramBundle && win != IntPtr.Zero)
                 title = TelegramChatName(win) ?? title;
+            if (front.BundleId == AnyDeskNames.Bundle && title != null)
+                title = AnyDeskNames.Resolve(title, () => ReadAnyDeskBook(app));
             var raw = MacWindowTitle.Compose(title, front.Name, front.BundleId, processName);
             return new ForegroundWindowInfo(raw, (uint)pid);
         }

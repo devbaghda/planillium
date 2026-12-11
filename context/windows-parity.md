@@ -42,3 +42,5 @@ diary rows out of order while scrolling (30 Nov; Avalonia list reuse, Windows di
 
 - 2026-12-11 Mac `NativeInput.Foreground`: window lookup tries focused, main, then first window; one 300 ms retry when none.
   Windows reads `GetForegroundWindow` and has no such gap; port only if bare app names show there too.
+
+- 2026-12-11 Mac AnyDesk remote PC name: `AnyDeskNames.cs` + `NativeInput.AnyDesk.cs` read names from AnyDesk's Address Book window via Accessibility and remember them in `anydesk-names.json`. Windows: AnyDesk's session title there may already hold the name; check before porting.

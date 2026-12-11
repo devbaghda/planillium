@@ -5,6 +5,8 @@
 
 ## Still open (verbatim)
 
+0v. **(opened 2026-12-11, user) Mac: record the AnyDesk remote PC's name.** Built (`AnyDeskNames.cs`, `NativeInput.AnyDesk.cs`), scratch-checked against live AnyDesk. Installed 2026-12-11. Owed: one real session shows "<name> - AnyDesk" in the Diary. Acceptance `context/acceptance/2026-12-11-mac-anydesk-remote-name.md`.
+
 0n. **(opened 2026-11-29, user) Mac does not work like Windows.** Faults 1-3 and both colour choices built 2026-11-29
    (`context/todos.md`, same date), installed 2026-11-29 (3f20d41). Hammerspoon keep list now holds Planillium; close
    button seen hiding the installed app. 0m closes after one real log-out. Mac code is `regular/avalonia/Planillium.Mac/`.

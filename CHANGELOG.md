@@ -5,6 +5,7 @@ going forward; the original Python/Tkinter version is retired.
 
 ## Unreleased
 
+- **Mac: AnyDesk sessions show the remote PC's name.** The Diary used to say only "AnyDesk"; it now shows the name from AnyDesk's Address Book (the ID when no name is known). Planillium remembers the names, so it also works while the Address Book is closed.
 - **Mac: Telegram chats are recognised by name.** The Diary used to show only your account for every chat; it now shows the open chat.
 - **Mac: starts hidden at login again.** Only the menu-bar icon appears; the first-ever run still opens the window.
 - **Mac: a pop-up opened from the menu-bar icon stays in front.** The main window used to cover it at once, until you clicked the window.

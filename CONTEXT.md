@@ -2,7 +2,7 @@
 
 > Read in full at session start. What is true here; `CLAUDE.md` is how to work, `DECISIONS.md` holds the business
 > rules and lessons. Kept within the Stop hook's character budget; detail goes to `context/` (never compacted).
-> Last updated 8 Dec 2026.
+> Last updated 11 Dec 2026.
 
 ## 1. What this is
 Desktop mentor/accountability app: tracks up to 3 active plans, monitors activity, logs the day, weekly reports.
@@ -12,9 +12,9 @@ User lives in Milan, moving to Utrecht/Eindhoven; goal a Dutch Digital Transform
 - **Shipped, in daily use.** WinUI app `regular/winui/Planillium.App` is THE Windows app; last live rebuild noted
   20 Nov (4144476). Later Windows notes (0j, 0k, 0l) are in open items.
 - **Mac app** (`regular/avalonia/Planillium.Mac/`, shares `Services/`+`Models/` by link) installed in /Applications,
-  real data in `~/Library/Application Support/Planillium`. Reinstalled 6 Dec with the day-off work build (0s).
+  real data in `~/Library/Application Support/Planillium`. Reinstalled 11 Dec (0u, window-title fallback; rollback zip `dist/*pretitlefix.zip`).
 - Obsidian KB export done 6 Dec (`_intake/Planillium.md` in the vault); updates go to `KB-UPDATES.md`.
-- All Mac work of 30 Nov is committed and pushed. Commit only when the user says "commit".
+- All Mac work is committed and pushed (0v, 11 Dec, is the last). Commit only when the user says "commit".
 - History: `context/todos.md` (dated entries).
 
 ## 3. Where everything lives
@@ -39,8 +39,9 @@ User lives in Milan, moving to Utrecht/Eindhoven; goal a Dutch Digital Transform
 - Settings sections save independently. `dotnet test -c Release` must never reach the real DB (`PLANILLIUM_TESTS`).
 
 ## 7. Still open
-- **0u (11 Dec) Mac window titles:** fallback built (focused, main, first window; one retry); Debug build OK; NOT installed/committed; check bare-app-name rows after install.
-- **0t (8 Dec) Mac four reports + start-hidden:** fixed, checked in scratch, installed 8 Dec; NOT committed (commit when the user says so). Same day: user keeps live day score counting open tasks as missed.
+- **0v (11 Dec) Mac AnyDesk remote PC name:** built, scratch-checked against live AnyDesk (names read, logic pass); installed 11 Dec (rollback zip `dist/*preanydesk.zip`), committed. Check after a real session that the Diary row shows "<name> - AnyDesk".
+- **0u (11 Dec) Mac window titles:** fallback (focused, main, first window; one retry) installed and committed 0429367. Behaviour UNTESTABLE without the Accessibility grant: after a day of use, check bare-app-name rows (before: 20-90 min/day).
+- **0t (8 Dec) Mac four reports + start-hidden:** fixed, checked in scratch, installed 8 Dec; committed 6ca00c8. Same day: user keeps live day score counting open tasks as missed.
 - **0s (6 Dec) Work on day off / weekend counts:** built in shared code (rule 10 amended): rest days track confident work, on-plan
   minutes score and count in Reports. Committed fbd8173, Mac installed.
   **Owed (Claude does it when the user asks for the Windows build):** strict build + `dotnet test --no-build` (day-off score test changed),
