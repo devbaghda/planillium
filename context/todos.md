@@ -817,4 +817,6 @@ Later: popup hiding reproduced with a real menu-bar click (window closed, then a
 
 Same day: `--minimized` fixed (MainWindow is not given to the lifetime; `StartTrackingOnce`). Scratch: no window, tracking and a diary row, icon click opens window and recap on top, first run still opens. Installed; backup `dist/Planillium-previous-1.2.0-a3b438d-prepopup.zip`; running hidden.
 
-2026-12-09 Mac: Telegram chat titles not recognised. Cause: window title is the account, not the chat. Fix: chat name read from the header button's accessibility description (`Platform/NativeInput.Telegram.cs`). Strict Mac build clean; NOT yet installed or seen live (needs `tools/build-app.sh` + reinstall).
+2026-12-09 Mac: Telegram chat titles not recognised. Cause: window title is the account, not the chat. Fix: chat name read from the header button's accessibility description (`Platform/NativeInput.Telegram.cs`). Strict Mac build clean; Installed 9 Dec (commit 6ca00c8); user confirmed chats show correctly in the Diary.
+
+2026-12-11 Mac: window title often stored as bare app name (20-90 min/day) and empty (~500 min, 25 Nov - 3 Dec, permission loss, ended 6 Dec). Fix: `NativeInput.AnyWindow` tries focused, main, first window; one 300 ms retry. Debug build 0 errors; behaviour UNTESTABLE without the Accessibility grant; NOT installed, NOT committed. Acceptance: `context/acceptance/2026-12-11-mac-window-title-fallback.md`.

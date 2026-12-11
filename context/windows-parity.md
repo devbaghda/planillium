@@ -39,3 +39,6 @@ diary rows out of order while scrolling (30 Nov; Avalonia list reuse, Windows di
 - 2026-12-08 Mac `--minimized` now really starts hidden. Windows: has its own start-minimised path; not checked.
 
 - 2026-12-09 Mac Telegram chat titles: native Telegram's window title is the account ("Telegram @ name"), so the chat name is read from the chat header button (`NativeInput.Telegram.cs`). Windows: n/a (title holds the chat).
+
+- 2026-12-11 Mac `NativeInput.Foreground`: window lookup tries focused, main, then first window; one 300 ms retry when none.
+  Windows reads `GetForegroundWindow` and has no such gap; port only if bare app names show there too.

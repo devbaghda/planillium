@@ -106,6 +106,7 @@ internal static partial class NativeInput
     [DllImport(CoreFoundation)] private static extern long CFGetTypeID(IntPtr o);
     [DllImport(CoreFoundation)] private static extern long CFStringGetTypeID();
     [DllImport(CoreFoundation)] private static extern void CFRelease(IntPtr o);
+    [DllImport(CoreFoundation)] private static extern IntPtr CFRetain(IntPtr o);
 
     [DllImport(AppServices)] private static extern IntPtr CGSessionCopyCurrentDictionary();
     [DllImport(CoreFoundation)] private static extern IntPtr CFDictionaryGetValue(IntPtr dict, IntPtr key);
@@ -145,6 +146,23 @@ internal static partial class NativeInput
         finally { CFRelease(key); }
     }
 
+    /// <summary>The app's focused window, else its main window, else its first window; caller releases.</summary>
+    private static IntPtr AnyWindow(IntPtr app)
+    {
+        var w = Attr(app, "AXFocusedWindow");
+        if (w == IntPtr.Zero) w = Attr(app, "AXMainWindow");
+        if (w != IntPtr.Zero) return w;
+        var list = Attr(app, "AXWindows");
+        if (list == IntPtr.Zero) return IntPtr.Zero;
+        try
+        {
+            if (CFArrayGetCount(list) == 0) return IntPtr.Zero;
+            var first = CFArrayGetValueAtIndex(list, 0);   // borrowed: keep it alive past the array
+            return first == IntPtr.Zero ? IntPtr.Zero : CFRetain(first);
+        }
+        finally { CFRelease(list); }
+    }
+
     internal static ForegroundWindowInfo Foreground()
     {
         if (ScreenLocked()) return new ForegroundWindowInfo(LockedTitle, (uint)Environment.ProcessId);
@@ -162,9 +180,15 @@ internal static partial class NativeInput
             if (pid == Environment.ProcessId) return new ForegroundWindowInfo(AppInfo.DisplayName, (uint)pid);
             var processName = "";
             try { using var p = System.Diagnostics.Process.GetProcessById(pid); processName = p.ProcessName; } catch { }
-            string? title = null;
             app = AXUIElementCreateApplication(pid);
-            win = Attr(app, "AXFocusedWindow");
+            win = AnyWindow(app);
+            if (win == IntPtr.Zero)
+            {
+                // Right after an app switch the window is not ready yet: one short retry, not a loop.
+                System.Threading.Thread.Sleep(300);
+                win = AnyWindow(app);
+            }
+            string? title = null;
             if (win != IntPtr.Zero)
             {
                 var t = Attr(win, "AXTitle");

@@ -39,6 +39,7 @@ User lives in Milan, moving to Utrecht/Eindhoven; goal a Dutch Digital Transform
 - Settings sections save independently. `dotnet test -c Release` must never reach the real DB (`PLANILLIUM_TESTS`).
 
 ## 7. Still open
+- **0u (11 Dec) Mac window titles:** fallback built (focused, main, first window; one retry); Debug build OK; NOT installed/committed; check bare-app-name rows after install.
 - **0t (8 Dec) Mac four reports + start-hidden:** fixed, checked in scratch, installed 8 Dec; NOT committed (commit when the user says so). Same day: user keeps live day score counting open tasks as missed.
 - **0s (6 Dec) Work on day off / weekend counts:** built in shared code (rule 10 amended): rest days track confident work, on-plan
   minutes score and count in Reports. Committed fbd8173, Mac installed.
