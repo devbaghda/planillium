@@ -14,7 +14,7 @@ User lives in Milan, moving to Utrecht/Eindhoven; goal a Dutch Digital Transform
 - **Mac app** (`regular/avalonia/Planillium.Mac/`, shares `Services/`+`Models/` by link) installed in /Applications,
   real data in `~/Library/Application Support/Planillium`. Reinstalled 11 Dec (0u, window-title fallback; rollback zip `dist/*pretitlefix.zip`).
 - Obsidian KB export done 6 Dec (`_intake/Planillium.md` in the vault); updates go to `KB-UPDATES.md`.
-- All Mac work is committed and pushed (0v, 11 Dec, is the last). Commit only when the user says "commit".
+- All Mac work is committed and pushed (last 349e0ba, 11 Dec). Commit only when the user says "commit".
 - History: `context/todos.md` (dated entries).
 
 ## 3. Where everything lives
