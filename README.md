@@ -101,9 +101,11 @@ dotnet build -p:Platform=x64 -c Release
 
 ## Why open source
 
-Building an app was a completely new experience for me — outside some automation flows and Microsoft Power Platform work, I have no prior coding background. I don't write or review code myself: I directed the whole build with Claude Code, describing what I needed and letting it handle the implementation, through several rounds of AI-driven build-and-test cycles, including dedicated security review passes.
+I'm not a traditional developer. My background is 18+ years in sales, operations and analytics, then IT, business intelligence and project management, with automation in Excel, Power Query and Power Automate. I had not built an app before.
 
-I'm sharing this publicly because I think the underlying idea might help someone else stuck in the same loop, and because I'd genuinely value feedback from people with real development experience — on the UX/UI, and especially on the backend, since this whole project is a live example of what's possible when you direct rather than write the code yourself.
+I design the solution, write the specification and acceptance criteria, and direct an agentic development pipeline I built in Claude Code. Agents handle scaffolding, building, auditing and testing; I evaluate the results and decide at each quality gate. I don't write the code myself, and no human developer has reviewed it. The review was done by AI agents: repeated audit rounds, down to zero critical or high-severity issues, and a mandatory security check on every build.
+
+I'm sharing this publicly because I think the underlying idea might help someone else stuck in the same loop, and because I'd value feedback from people with real development experience — on the UX/UI, and especially on the backend, since a human code review is the one thing this project hasn't had.
 
 ## License
 
