@@ -70,6 +70,8 @@ User lives in Milan, moving to Utrecht/Eindhoven; goal a Dutch Digital Transform
 - **1** FlashContentRefresh COMException on wake · **2** archived plan reappeared · **3** diary gap 08-13 ·
   **4** two dialogs not UIA-verified · **5** midnight rollover never seen · **6** Scoring inputs never edited live ·
   **7** pilot ended, history only. Watch items.
+- **Memory (21 Dec, from MASTERMIND):** Mac app held ~800 MB after ~5 days, ~100 MB after restart. Unverified
+  guess: leak or never-released screens/data. Check the code for the cause.
 - **Process:** lessons loop `regular/LESSONS-INBOX.md` -> `regular/LESSONS.md`.
 
 ## 8. Next steps
